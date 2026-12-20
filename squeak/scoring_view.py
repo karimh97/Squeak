@@ -578,7 +578,7 @@ class ScoringView(QWidget):
         self.start_btn.setEnabled(False)
         self.pause_btn.setEnabled(True)
         self.stop_btn.setEnabled(True)
-        self._set_status("recording", "RECORDING")
+        self._set_status("recording", "SCORING")
         self._append_log(0.0, "trial", "start")
 
     def _on_pause_clicked(self) -> None:
@@ -589,7 +589,7 @@ class ScoringView(QWidget):
             if self.video is not None:
                 self.video.resume()
             self.pause_btn.setText("Pause")
-            self._set_status("recording", "RECORDING")
+            self._set_status("recording", "SCORING")
             self._append_log(self.scorer.now(), "trial", "resume")
         else:
             self.scorer.pause()

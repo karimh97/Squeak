@@ -1,4 +1,4 @@
-"""Trial setup screen — Squeak branding, template chips, modern card sections."""
+"""Trial setup screen — Sniff branding, template chips, modern card sections."""
 
 import json
 from dataclasses import dataclass, field
