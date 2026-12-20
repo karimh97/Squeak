@@ -1,6 +1,8 @@
-"""Shared defaults for Squeak data output."""
+"""Shared defaults for Sniff data output."""
 
 from pathlib import Path
 
 
-DEFAULT_DATA_DIR = Path.home() / "Documents" / "Squeak Data"
+_documents = Path.home() / "Documents"
+_legacy = _documents / "Squeak Data"
+DEFAULT_DATA_DIR = _legacy if _legacy.is_dir() else _documents / "Sniff Data"

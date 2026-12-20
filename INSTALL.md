@@ -1,51 +1,32 @@
-# Install Squeak
+# Install Sniff
 
-Squeak is a standalone desktop app. You do not need Python, a GitHub account,
-or access to the source code.
+[Download for your computer](README.md#download-sniff) or open [Releases](https://github.com/karimh97/Sniff/releases/latest) and expand **Assets**. Choose the app ZIP for your computer. No account or Python installation is needed.
 
-## Choose your download
+## Mac
 
-| Computer | Download |
-| --- | --- |
-| Mac with an Apple M-series chip | [Squeak for Apple Silicon](https://github.com/karimh97/Squeak/releases/latest/download/Squeak-macOS-Apple-Silicon.zip) |
-| Older Mac with an Intel processor | [Squeak for Intel Mac](https://github.com/karimh97/Squeak/releases/latest/download/Squeak-macOS-Intel.zip) |
-| Windows 10 or 11 | [Squeak for Windows](https://github.com/karimh97/Squeak/releases/latest/download/Squeak-Windows.zip) |
+1. Open **Apple menu > About This Mac**. Choose **Apple Silicon** for an Apple M-series chip or **Intel** for an Intel processor.
+2. Double-click the downloaded ZIP. Drag **Sniff.app** to **Applications** and open it there.
+3. This build has no Apple Developer ID signature or notarization. If Apple cannot verify it, dismiss the alert. Only if you trust the source and have verified the download, go to **System Settings > Privacy & Security > Security**, find Sniff, select **Open Anyway** and confirm. See [Apple's guidance](https://support.apple.com/en-us/102445).
+4. For live video, allow camera access under **Privacy & Security > Camera** and reopen Sniff if necessary.
 
-Not sure which Mac you have? Open the Apple menu and select **About This Mac**.
-If **Chip** begins with Apple M, use Apple Silicon. If it says **Processor:
-Intel**, use the Intel package.
+## Windows 10 or 11
 
-## Install on macOS
+1. Download **Sniff-Windows.zip**. Right-click and select **Extract All**.
+2. Open the extracted **Sniff** folder and double-click **Sniff.exe**. Keep all accompanying files in that folder.
+3. Windows may flag an unknown publisher because this version is unsigned. Review **More info** and check with lab IT if blocked or unsure.
 
-1. Download the appropriate Mac ZIP file from the table above.
-2. Double-click the ZIP file to extract `Squeak.app`.
-3. Drag `Squeak.app` into the **Applications** folder.
-4. The first time you launch it, Control-click `Squeak.app`, select **Open**, and
-   then select **Open** again. This extra step is needed while Squeak is unsigned.
-5. Allow camera access when macOS asks, if you plan to use live camera input.
+## Troubleshooting
 
-After the first launch, open Squeak normally from Applications or Spotlight.
+- **Security warnings**. Compare your ZIP's SHA-256 checksum with the matching entry in [SHA256SUMS.txt](https://github.com/karimh97/Sniff/releases/latest/download/SHA256SUMS.txt). On Mac, type `shasum -a 256 ` in Terminal, drag in the ZIP and press Return. In Windows PowerShell use `Get-FileHash ` followed by the quoted ZIP path. A match confirms file integrity only. Stop if the values differ, the app is damaged or malware is detected. Follow your institution's IT policy on managed computers.
+- **Camera missing**. Close other camera apps, reconnect the USB device, check camera permissions and restart Sniff. On Windows, allow desktop apps to access the camera in Settings. You can still use **No video**.
+- **Missing results**. Check **Data location** and choose a writable folder. Save from Results before starting another trial. Camera recording saves separately.
 
-## Install on Windows
+[Run your first practice trial](README.md#try-a-30-second-trial)
 
-1. Download `Squeak-Windows.zip` from the table above.
-2. Right-click the ZIP file and select **Extract All**.
-3. Keep the entire extracted `Squeak` folder together.
-4. Open that folder and double-click `Squeak.exe`.
-5. If Windows SmartScreen appears, select **More info**, then **Run anyway**.
-   Only do this for a package downloaded from the official Squeak repository.
+## Updates
 
-## Install an update
+Squeak 1.0 users should install Sniff once using the steps above. Sniff remembers previous settings and selected folders. The default is **Documents/Sniff Data** unless **Documents/Squeak Data** already exists. Existing CSV exports retain the `squeak_version` column for compatibility.
 
-Squeak 1.1.0 and later checks for new stable releases after launch. When an
-update is available, choose **View release** to open the official download page,
-**Remind me later**, or **Skip this version**. You can also select **Help > Check
-for Updates** at any time.
+Sniff checks GitHub for stable releases after launch. No experiment data is sent. On Setup, choose **View release**, **Remind me later** or **Skip this version**. **Help > Check for Updates** also shows skipped releases. You can score offline.
 
-Download and install the new package using the same steps. On macOS, replace the
-old app in Applications. On Windows, replace the old extracted Squeak folder.
-Squeak never installs an update silently or forces an update during an active
-experiment.
-
-Updating the app does not remove experiment files or preferences. Squeak stores
-those separately in the data folder selected during trial setup.
+Between experiments, quit the app and install the new download. Replace the app on Mac or the complete application folder on Windows. Keep data outside the application folder and back it up before updating.

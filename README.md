@@ -1,187 +1,61 @@
-<p align="center">
-  <img src="build_assets/squeak_logo.png" alt="Squeak" width="420">
-</p>
+<p align="center"><img src="build_assets/sniff_logo.png" width="290" alt="Sniff"></p>
 
-# Squeak
+# Sniff
 
-A modern, open-source desktop app for **manual scoring of rodent object exploration** — Novel Object Recognition (NOR), Y-maze object exploration, and related paradigms.
+Sniff helps researchers manually time rodent object exploration during Novel Object Recognition, Y-maze and related tasks. Score by watching the animal directly, using a live USB camera or playing a video file. The observer decides when exploration starts and stops.
 
-Toggle a hotkey when the animal starts exploring an object; press it again when it stops. Squeak handles per-object timers, bouts, the Discrimination Index, and CSV export for downstream analysis.
+## Download Sniff
 
-Squeak grew from direct experience with behavioural-neuroscience experiments: manual scoring needed to be flexible enough for different trial phases and object configurations, while still producing consistent, analysis-ready records. It turns that lab workflow into a reusable tool that other researchers can run without writing code.
-
-## Download Squeak
-
-No Python or GitHub account is required. Choose the package for your computer:
+**No GitHub account or Python required.** Choose one ZIP below. Skip the green Code button and the source code archives.
 
 | Computer | Download |
 | --- | --- |
-| Mac with an Apple M-series chip | [Download for Apple Silicon](https://github.com/karimh97/Squeak/releases/latest/download/Squeak-macOS-Apple-Silicon.zip) |
-| Older Mac with an Intel processor | [Download for Intel Mac](https://github.com/karimh97/Squeak/releases/latest/download/Squeak-macOS-Intel.zip) |
-| Windows 10 or 11 | [Download for Windows](https://github.com/karimh97/Squeak/releases/latest/download/Squeak-Windows.zip) |
+| Mac with Apple M-series chip | [Download for Apple Silicon](https://github.com/karimh97/Sniff/releases/latest/download/Sniff-macOS-Apple-Silicon.zip) |
+| Mac with Intel processor | [Download for Intel Mac](https://github.com/karimh97/Sniff/releases/latest/download/Sniff-macOS-Intel.zip) |
+| Windows 10 or 11 | [Download for Windows](https://github.com/karimh97/Sniff/releases/latest/download/Sniff-Windows.zip) |
 
-See [Install Squeak](INSTALL.md) for step-by-step installation, first-launch
-security guidance, and update instructions. All published versions are listed
-on the [Releases page](https://github.com/karimh97/Squeak/releases).
+**Mac** · Double-click the ZIP, drag **Sniff.app** into Applications and open it there. Check Apple menu > About This Mac to identify your chip.
 
-<p align="center">
-  <img src="docs/squeak-scoring.png" alt="Squeak live scoring screen with trial clock, object timers, bout counts, controls, and event log" width="100%">
-</p>
+**Windows** · Right-click the ZIP, choose **Extract All**, then open **Sniff.exe** inside the extracted folder. Keep the folder together.
 
----
+These builds are unsigned and may trigger a security warning. See the [installation and troubleshooting guide](INSTALL.md) for first launch, camera permissions and updates.
 
-## Features
+Upgrading from Squeak 1.0? Download Sniff manually once. Your existing files stay in place. Confirm **Data location** before starting.
 
-- **Configurable trial setup** — animal ID, group, session, experimenter, trial name, duration. Save presets for common phases (Sample / Reactivation / Test / Y-maze) or build a custom one.
-- **Any number of objects, any hotkeys** — every object is a label + a key, defined per trial.
-- **Live video input** — top-down USB webcam, pre-recorded video file, or no video (live observation through the lid).
-- **Synchronized camera recording** — optionally record a connected camera from
-  the instant the trial clock starts until the trial ends. Recordings continue
-  through scoring pauses and are linked from the exported CSV.
-- **Toggle-key scoring** — press to start a bout, press to stop. Space pauses the trial; pause auto-closes in-progress bouts so you can't inflate them.
-- **Auto-stop at trial duration**, or open-ended.
-- **Discrimination Index** computed live when exactly two objects are configured.
-- **CSV outputs**: a detailed per-trial file (metadata + summary + DI + full event log with timestamps) and an append-only session master sheet.
-- **Configuration persists** across launches.
-- **Playback stays synchronized** — pre-recorded video starts with the scoring clock and pauses or resumes with the trial.
-- **Optional update notifications** — Squeak checks GitHub Releases in the
-  background and offers to open the download page when a newer stable version is
-  available. Updates are never installed silently or forced during an experiment.
+## Try a 30-second trial
 
----
+1. Select **Test**, enter `Demo01` as the animal ID and `Practice` as the session. Change the duration to **0 min 30 s**.
+2. Select **No video (live observation)**. Under **Data location**, choose a separate practice folder. Leave Familiar assigned to **1** and Novel to **2**.
+3. Click **Start trial** to open scoring. Click **Start** when observation begins.
+4. Press **1** once, wait about five seconds and press **1** again. Repeat with **2** for about ten seconds. The active timer lights up. Tap each key once per transition.
+5. Let the clock finish. On Results, expect one bout per object and roughly 15 seconds of total exploration. Click **Quick save (both)** once and check for a trial CSV and a session master CSV before leaving Results.
 
-## Development
+![Sniff scoring a familiar object during a practice trial](docs/sniff-scoring.png)
 
-### Run from source
+## Set up an experiment
 
-```bash
-cd Squeak
-./run.sh
-```
+Choose a template first, then adjust the duration, identifiers, object names and keys. Sample defaults to 5 minutes, Reactivation to 3, Test to 10 and Y-maze to 5. **Custom** lets you specify your own setup. Use **Add object** and give each object a distinct name and key. Select your study folder after practicing.
 
-First launch installs dependencies into a local `.venv/` (PySide6, OpenCV, NumPy). Subsequent launches are instant.
+![Sniff setup showing the Test template, data folder and video choices](docs/sniff-setup.png)
 
-### Build a standalone double-clickable app
+| Observation method | Setup |
+| --- | --- |
+| Direct observation | Choose **No video** for large timers. |
+| USB camera | Connect the camera before launching, choose **Webcam** and select the device. Check the preview. To save video, enable **Record camera video with trial**, click **Start + Record** on the scoring screen and check for **REC**. |
+| Existing recording | Choose **Video file**, click **Browse** and select the file. Playback starts with the scoring clock. |
 
-```bash
-./build_app.sh
-```
+**Space** pauses or resumes scoring. Pausing closes active bouts. Start a new bout if exploration continues after resuming. File playback pauses with scoring. Live camera recording continues through pauses. **Stop** ends the trial early.
 
-On macOS this produces `dist/Squeak.app` — drag it into `/Applications` and launch from Finder / Spotlight like any other Mac app. On Linux you get `dist/Squeak/Squeak`; on Windows, `dist/Squeak/Squeak.exe`.
+## Find your results
 
-The build script handles everything: virtual environment, dependencies, icon generation, and PyInstaller bundling. End-to-end takes ~2–3 minutes on first run.
+The trial CSV includes metadata, a per-object summary and a timestamped event log. Quick save also appends a row to the session master CSV. Recordings go into the **Videos** subfolder as MP4 or AVI. Check that a practice recording plays back before using a new camera for research.
 
-### Requirements
+For two objects with nonzero total exploration, the discrimination index is `(second - first) / (second + first)` using exploration times. Put Familiar first and Novel second for a positive value when Novel receives more exploration.
 
-- Python 3.9 or newer
-- macOS 11+, Windows 10+, or Linux with a desktop environment
-- A USB webcam (optional — Squeak also works with pre-recorded video or no video at all)
+## Cite Sniff
 
-### Verify the installation
+Please cite **Karim Abouelnaga** when using Sniff in research, presentations or publications. Include the version used.
 
-Run the automated tests after setup:
+> Abouelnaga, K. (2026). *Sniff: A desktop app for manual scoring of rodent object exploration* (Version 1.1.0) [Computer software]. https://github.com/karimh97/Sniff/releases/tag/v1.1.0
 
-```bash
-.venv/bin/python -m unittest discover -s tests -v
-```
-
-The test suite covers scoring state transitions, pause-adjusted timing, automatic trial completion, CSV export, master-sheet expansion, and synchronized file-video playback.
-
----
-
-## Using the app
-
-**1. Setup.** Pick a template or fill in the form. Add or remove objects on the right; each row is a label and a one-character hotkey. Use **Data location** to choose where Squeak saves the experiment files. The selected folder is remembered between launches.
-
-<p align="center">
-  <img src="docs/squeak-setup.png" alt="Squeak trial setup screen with templates, study metadata, video source, duration, and objects" width="100%">
-</p>
-
-**2. Scoring.** Press **Start**. While the animal explores an object, press that object's hotkey — the card lights up and the timer runs. Press it again when the animal disengages. **Space** pauses; **Stop** ends the trial (the trial also auto-stops when the configured duration is reached).
-
-For a live camera trial, enable **Record camera video with trial** during setup.
-The start button changes to **Start + Record**, and a red REC indicator confirms
-that frames are being saved. Recording continues if scoring is paused so the
-behavioral record remains complete.
-
-**3. Results.** Inspect the per-object summary and Discrimination Index, then export. **Quick save** writes both a per-trial CSV and appends a row to a session-wide master CSV in the selected data folder.
-
----
-
-## Outputs
-
-By default everything saves to `Documents/Squeak Data`. You can choose another folder in **Data location** during setup. Two files per session:
-
-**Per-trial CSV** (`M001_Test_20260515_161716.csv`):
-
-```
-Metadata               (animal id, group, session, trial name, duration…)
-Summary                (object, total_seconds, bouts, mean_bout_seconds)
-Discrimination Index   (formula, value, per-object preference)
-Event log              (every start/stop, timestamped in seconds from trial start)
-```
-
-**Session master CSV** (`master_<session>.csv`) — one row per trial; columns expand as new object labels appear. Drop into pandas or Excel for group-level analysis.
-
-**Camera recordings** save to the `Videos` subfolder inside the selected data folder as MP4 files, with
-AVI used automatically if MP4 is unavailable on a computer. The filename and
-full path are stored in both CSV outputs.
-
-The Discrimination Index is computed as:
-
-```
-DI = (Object_B − Object_A) / (Object_B + Object_A)
-```
-
-…using whatever labels you gave the two objects. For standard NOR, name them `Familiar` and `Novel` (in that table order) and DI reads `(Novel − Familiar) / total`, the usual convention. DI is reported with sign and to three decimal places.
-
----
-
-## Project layout
-
-```
-.
-├── app.py                  # entry point
-├── run.sh                  # dev launcher
-├── build_app.sh            # build standalone app (PyInstaller)
-├── squeak.spec             # PyInstaller config
-├── requirements.txt
-├── squeak/
-│   ├── main.py             # QApplication setup
-│   ├── main_window.py      # stacked setup / scoring / results
-│   ├── setup_view.py       # trial configuration screen
-│   ├── scoring_view.py     # live scoring screen
-│   ├── results_view.py     # summary + export
-│   ├── scorer.py           # scoring engine (state machine + bouts + DI)
-│   ├── video_source.py     # OpenCV camera / file wrapper
-│   ├── exporter.py         # CSV writers
-│   ├── update_checker.py   # non-blocking GitHub release checks
-│   ├── icon.py             # app icon generator
-│   └── style.py            # theme (QSS + palette constants)
-├── build_assets/           # generated PNG / .icns
-├── data/                   # ignored local development output
-├── LICENSE                 # MIT
-└── CITATION.cff
-```
-
----
-
-## Citation
-
-If you use Squeak in your research, analysis, presentation, or publication,
-please cite Squeak and its author, **Karim Abouelnaga**:
-
-> Abouelnaga, K. (2026). *Squeak: A desktop app for manual scoring of rodent
-> object exploration* (Version 1.1.0) [Computer software]. GitHub.
-> https://github.com/karimh97/Squeak
-
-The repository also includes [`CITATION.cff`](CITATION.cff), which powers
-GitHub's **Cite this repository** button and can be imported by citation tools.
-The citation will be updated with a permanent DOI after the first archived
-release.
-
----
-
-## License
-
-MIT — see `LICENSE`. Free for academic and commercial use; please attribute.
+[Updates](INSTALL.md#updates) · [Report an issue](https://github.com/karimh97/Sniff/issues) · [Developer guide](docs/DEVELOPMENT.md) · [MIT license](LICENSE)

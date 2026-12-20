@@ -1,4 +1,4 @@
-"""Loaders for the Squeak brand assets (wordmark + mouse logo)."""
+"""Loaders for the Sniff brand assets (wordmark + mouse logo)."""
 
 from pathlib import Path
 import sys
@@ -16,9 +16,9 @@ _ASSETS = _ROOT / "build_assets"
 #   *_white.png — white on transparent, for the dark UI
 #   *_black.png — black on transparent, for the light UI
 #   *.png       — black on white, for README / papers / external embeds
-LOGO_DARK_BG_PATH  = _ASSETS / "squeak_logo_white.png"
-LOGO_LIGHT_BG_PATH = _ASSETS / "squeak_logo_black.png"
-LOGO_SOURCE_PATH   = _ASSETS / "squeak_logo.png"
+LOGO_DARK_BG_PATH  = _ASSETS / "sniff_logo_white.png"
+LOGO_LIGHT_BG_PATH = _ASSETS / "sniff_logo_black.png"
+LOGO_SOURCE_PATH   = _ASSETS / "sniff_logo.png"
 
 _cache: dict[tuple[str, int], QPixmap] = {}
 

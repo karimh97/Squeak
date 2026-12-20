@@ -1,5 +1,5 @@
-# PyInstaller spec for Squeak. Run via: ./build_app.sh
-# Or manually:  pyinstaller squeak.spec --noconfirm --clean
+# PyInstaller spec for Sniff. Run via: ./build_app.sh
+# Or manually:  pyinstaller sniff.spec --noconfirm --clean
 
 from pathlib import Path
 from runpy import run_path
@@ -24,9 +24,9 @@ a = Analysis(
         ("build_assets/icon.png", "build_assets"),
         ("build_assets/icon.icns", "build_assets"),
         ("build_assets/icon.ico", "build_assets"),
-        ("build_assets/squeak_logo.png", "build_assets"),
-        ("build_assets/squeak_logo_black.png", "build_assets"),
-        ("build_assets/squeak_logo_white.png", "build_assets"),
+        ("build_assets/sniff_logo.png", "build_assets"),
+        ("build_assets/sniff_logo_black.png", "build_assets"),
+        ("build_assets/sniff_logo_white.png", "build_assets"),
     ],
     hiddenimports=[],
     hookspath=[],
@@ -50,7 +50,7 @@ exe = EXE(
     a.scripts,
     [],
     exclude_binaries=True,
-    name="Squeak",
+    name="Sniff",
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
@@ -71,25 +71,25 @@ coll = COLLECT(
     strip=False,
     upx=False,
     upx_exclude=[],
-    name="Squeak",
+    name="Sniff",
 )
 
 if IS_MAC:
     app = BUNDLE(
         coll,
-        name="Squeak.app",
+        name="Sniff.app",
         icon=ICON_ICNS,
-        bundle_identifier="science.squeak.app",
+        bundle_identifier="science.sniff.app",
         version=APP_VERSION,
         info_plist={
-            "CFBundleDisplayName": "Squeak",
-            "CFBundleName": "Squeak",
+            "CFBundleDisplayName": "Sniff",
+            "CFBundleName": "Sniff",
             "CFBundleShortVersionString": APP_VERSION,
             "CFBundleVersion": APP_VERSION,
             "LSMinimumSystemVersion": "11.0",
             "NSHighResolutionCapable": True,
             "NSCameraUsageDescription":
-                "Squeak uses the camera to display live video while you score "
+                "Sniff uses the camera to display live video while you score "
                 "rodent object exploration.",
             "LSApplicationCategoryType": "public.app-category.education",
         },

@@ -21,7 +21,7 @@ class UpdateCheckerTests(unittest.TestCase):
         payload = json.dumps(
             {
                 "tag_name": "v1.2.0",
-                "name": "Squeak v1.2.0",
+                "name": "Sniff v1.2.0",
                 "body": "New scoring tools.",
                 "draft": False,
                 "prerelease": False,
@@ -31,7 +31,7 @@ class UpdateCheckerTests(unittest.TestCase):
         release = parse_release_payload(payload)
 
         self.assertEqual(release.version, "1.2.0")
-        self.assertEqual(release.title, "Squeak v1.2.0")
+        self.assertEqual(release.title, "Sniff v1.2.0")
         self.assertEqual(release.notes, "New scoring tools.")
 
     def test_invalid_or_unstable_releases_are_rejected(self):

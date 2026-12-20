@@ -1,4 +1,4 @@
-"""Non-blocking update checks against the public Squeak GitHub releases."""
+"""Non-blocking update checks against the public Sniff GitHub releases."""
 
 from __future__ import annotations
 
@@ -12,8 +12,8 @@ from PySide6.QtNetwork import QNetworkAccessManager, QNetworkReply, QNetworkRequ
 from . import __version__
 
 
-LATEST_RELEASE_API = "https://api.github.com/repos/karimh97/Squeak/releases/latest"
-LATEST_RELEASE_PAGE = "https://github.com/karimh97/Squeak/releases/latest"
+LATEST_RELEASE_API = "https://api.github.com/repos/karimh97/Sniff/releases/latest"
+LATEST_RELEASE_PAGE = "https://github.com/karimh97/Sniff/releases/latest"
 _VERSION_PATTERN = re.compile(r"^[vV]?(\d+)\.(\d+)\.(\d+)$")
 
 
@@ -44,12 +44,12 @@ def parse_release_payload(payload: bytes) -> ReleaseInfo:
         raise ValueError("GitHub returned an unreadable update response.") from exc
 
     if not isinstance(data, dict) or data.get("draft") or data.get("prerelease"):
-        raise ValueError("GitHub did not return a stable Squeak release.")
+        raise ValueError("GitHub did not return a stable Sniff release.")
 
     tag_name = str(data.get("tag_name", "")).strip()
     version_tuple(tag_name)
     version = tag_name.lstrip("vV")
-    title = str(data.get("name") or f"Squeak {tag_name}").strip()
+    title = str(data.get("name") or f"Sniff {tag_name}").strip()
     notes = str(data.get("body") or "").strip()
     return ReleaseInfo(version=version, tag_name=tag_name, title=title, notes=notes)
 
@@ -74,7 +74,7 @@ class UpdateChecker(QObject):
         request.setTransferTimeout(10_000)
         request.setRawHeader(b"Accept", b"application/vnd.github+json")
         request.setRawHeader(b"X-GitHub-Api-Version", b"2022-11-28")
-        request.setRawHeader(b"User-Agent", f"Squeak/{__version__}".encode("ascii"))
+        request.setRawHeader(b"User-Agent", f"Sniff/{__version__}".encode("ascii"))
         self._reply = self._network.get(request)
         self._reply.finished.connect(self._on_finished)
         return True
@@ -87,7 +87,7 @@ class UpdateChecker(QObject):
 
         try:
             if reply.error() != QNetworkReply.NetworkError.NoError:
-                self.failed.emit("Squeak could not reach GitHub to check for updates.")
+                self.failed.emit("Sniff could not reach GitHub to check for updates.")
                 return
             try:
                 release = parse_release_payload(bytes(reply.readAll()))

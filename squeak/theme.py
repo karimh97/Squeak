@@ -47,7 +47,7 @@ class Palette:
     # Specific surfaces
     video_bg: str
     video_border: str
-    # Brand accent dot (the "." of "Squeak." — always pink, intentional)
+    # Brand accent dot (the "." of "Sniff." — always pink, intentional)
     brand_dot: str = "#EC4899"
 
 

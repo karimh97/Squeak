@@ -49,7 +49,7 @@ class MainWindowUpdateTests(unittest.TestCase):
         return ReleaseInfo(
             version="9.0.0",
             tag_name="v9.0.0",
-            title="Squeak v9.0.0",
+            title="Sniff v9.0.0",
             notes="Test release",
         )
 
@@ -70,11 +70,22 @@ class MainWindowUpdateTests(unittest.TestCase):
 
         show_prompt.assert_not_called()
 
+    def test_manual_result_waits_if_trial_started_during_check(self):
+        self.window.check_updates_action.trigger()
+        self.window.stack.setCurrentWidget(self.window.scoring_view)
+        with patch.object(self.window, "_show_update_prompt") as prompt:
+            self.checker.completed.emit(self.newer_release())
+            self.assertFalse(self.window.check_updates_action.isEnabled())
+            prompt.assert_not_called()
+            self.window._show_setup()
+            self.app.processEvents()
+            prompt.assert_called_once_with(self.newer_release())
+
     def test_manual_check_reports_when_current(self):
         release = ReleaseInfo(
             version=__version__,
             tag_name=f"v{__version__}",
-            title=f"Squeak v{__version__}",
+            title=f"Sniff v{__version__}",
             notes="",
         )
         self.window._manual_update_check = True
