@@ -49,7 +49,7 @@ class MainWindowUpdateTests(unittest.TestCase):
         return ReleaseInfo(
             version="9.0.0",
             tag_name="v9.0.0",
-            title="Sniff v9.0.0",
+            title="Squeak v9.0.0",
             notes="Test release",
         )
 
@@ -85,7 +85,7 @@ class MainWindowUpdateTests(unittest.TestCase):
         release = ReleaseInfo(
             version=__version__,
             tag_name=f"v{__version__}",
-            title=f"Sniff v{__version__}",
+            title=f"Squeak v{__version__}",
             notes="",
         )
         self.window._manual_update_check = True

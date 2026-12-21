@@ -1,10 +1,10 @@
 #!/bin/bash
-# Build Sniff as a standalone double-clickable app.
-# macOS  -> dist/Sniff.app
-# Linux  -> dist/Sniff/Sniff
-# Windows-> dist/Sniff/Sniff.exe
+# Build Squeak as a standalone double-clickable app.
+# macOS  -> dist/Squeak.app
+# Linux  -> dist/Squeak/Squeak
+# Windows-> dist/Squeak/Squeak.exe
 #
-# After first build, double-click dist/Sniff.app (or drag it into /Applications).
+# After first build, double-click dist/Squeak.app (or drag it into /Applications).
 
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -24,12 +24,12 @@ rm -rf build dist
 
 echo "==> Running PyInstaller"
 PYINSTALLER_CONFIG_DIR="$PWD/.pyinstaller" \
-    .venv/bin/python -m PyInstaller sniff.spec --noconfirm --clean
+    .venv/bin/python -m PyInstaller squeak.spec --noconfirm --clean
 
-if [[ "$OSTYPE" == "darwin"* ]] && [ -d "dist/Sniff.app" ]; then
+if [[ "$OSTYPE" == "darwin"* ]] && [ -d "dist/Squeak.app" ]; then
     echo "==> Cleaning bundle metadata and applying an ad-hoc signature"
-    if xattr -cr dist/Sniff.app 2>/dev/null \
-        && codesign --force --deep --sign - dist/Sniff.app; then
+    if xattr -cr dist/Squeak.app 2>/dev/null \
+        && codesign --force --deep --sign - dist/Squeak.app; then
         echo "==> Ad-hoc signature applied"
     else
         echo "==> Warning: the app was built, but macOS could not apply an ad-hoc signature." >&2
@@ -39,10 +39,10 @@ fi
 
 echo ""
 echo "✓ Build complete."
-if [ -d "dist/Sniff.app" ]; then
-    echo "  → dist/Sniff.app  (drag into /Applications, or double-click to launch)"
-elif [ -f "dist/Sniff/Sniff.exe" ]; then
-    echo "  → dist/Sniff/Sniff.exe"
+if [ -d "dist/Squeak.app" ]; then
+    echo "  → dist/Squeak.app  (drag into /Applications, or double-click to launch)"
+elif [ -f "dist/Squeak/Squeak.exe" ]; then
+    echo "  → dist/Squeak/Squeak.exe"
 else
-    echo "  → dist/Sniff/Sniff"
+    echo "  → dist/Squeak/Squeak"
 fi

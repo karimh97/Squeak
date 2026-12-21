@@ -146,7 +146,7 @@ class VideoSource(QObject):
         self._record_requested = False
         self._recording_path = None
         self.recording_error.emit(
-            "The camera is working, but Sniff could not create an MP4 or AVI recording."
+            "The camera is working, but Squeak could not create an MP4 or AVI recording."
         )
         return False
 

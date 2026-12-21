@@ -233,7 +233,7 @@ class ResultsView(QWidget):
             QMessageBox.critical(
                 self,
                 "Save location unavailable",
-                f"Sniff could not use the selected data folder:\n{data_dir}\n\n{exc}",
+                f"Squeak could not use the selected data folder:\n{data_dir}\n\n{exc}",
             )
             return None
         return data_dir

@@ -1,1 +1,1 @@
-"""Automated tests for Sniff."""
+"""Automated tests for Squeak."""

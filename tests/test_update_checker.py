@@ -11,7 +11,7 @@ from squeak.update_checker import (
 class UpdateCheckerTests(unittest.TestCase):
     def test_versions_compare_numerically(self):
         self.assertEqual(version_tuple("v1.10.2"), (1, 10, 2))
-        self.assertTrue(is_newer_version("1.1.0", "1.0.9"))
+        self.assertTrue(is_newer_version("1.1.1", "1.0.9"))
         self.assertFalse(is_newer_version("v1.0.0", "1.0.0"))
         self.assertFalse(is_newer_version("0.9.9", "1.0.0"))
         with self.assertRaises(ValueError):
@@ -21,7 +21,7 @@ class UpdateCheckerTests(unittest.TestCase):
         payload = json.dumps(
             {
                 "tag_name": "v1.2.0",
-                "name": "Sniff v1.2.0",
+                "name": "Squeak v1.2.0",
                 "body": "New scoring tools.",
                 "draft": False,
                 "prerelease": False,
@@ -31,7 +31,7 @@ class UpdateCheckerTests(unittest.TestCase):
         release = parse_release_payload(payload)
 
         self.assertEqual(release.version, "1.2.0")
-        self.assertEqual(release.title, "Sniff v1.2.0")
+        self.assertEqual(release.title, "Squeak v1.2.0")
         self.assertEqual(release.notes, "New scoring tools.")
 
     def test_invalid_or_unstable_releases_are_rejected(self):

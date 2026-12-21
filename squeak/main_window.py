@@ -25,7 +25,7 @@ class MainWindow(QMainWindow):
         automatic_update_checks: bool = True,
     ) -> None:
         super().__init__()
-        self.setWindowTitle(f"Sniff {__version__}")
+        self.setWindowTitle(f"Squeak {__version__}")
         self.resize(1320, 860)
         self.setMinimumSize(1100, 720)
 
@@ -48,7 +48,7 @@ class MainWindow(QMainWindow):
         self._last_config: TrialConfig | None = None
         self._pending_update: ReleaseInfo | None = None
         self._manual_update_check = False
-        self._settings = QSettings("Sniff", "Sniff")
+        self._settings = QSettings("Squeak", "Squeak")
 
         self.update_checker = update_checker or UpdateChecker(self)
         self.update_checker.completed.connect(self._on_update_check_completed)
@@ -71,7 +71,7 @@ class MainWindow(QMainWindow):
         help_menu.addAction(self.check_updates_action)
         help_menu.addSeparator()
 
-        about_action = QAction("About Sniff", self)
+        about_action = QAction("About Squeak", self)
         about_action.triggered.connect(self._show_about)
         help_menu.addAction(about_action)
 
@@ -133,8 +133,8 @@ class MainWindow(QMainWindow):
             if manual:
                 QMessageBox.information(
                     self,
-                    "Sniff is up to date",
-                    f"You are using the latest version of Sniff ({__version__}).",
+                    "Squeak is up to date",
+                    f"You are using the latest version of Squeak ({__version__}).",
                 )
             return
 
@@ -160,10 +160,10 @@ class MainWindow(QMainWindow):
     def _show_update_prompt(self, release: ReleaseInfo) -> None:
         dialog = QMessageBox(self)
         dialog.setIcon(QMessageBox.Icon.Information)
-        dialog.setWindowTitle("Sniff update available")
-        dialog.setText(f"Sniff {release.version} is available")
+        dialog.setWindowTitle("Squeak update available")
+        dialog.setText(f"Squeak {release.version} is available")
         dialog.setInformativeText(
-            f"You are using Sniff {__version__}. Updating is optional, so you "
+            f"You are using Squeak {__version__}. Updating is optional, so you "
             "can keep the same version for an active experiment."
         )
         if release.notes:
@@ -187,8 +187,8 @@ class MainWindow(QMainWindow):
     def _show_about(self) -> None:
         QMessageBox.about(
             self,
-            "About Sniff",
-            f"Sniff {__version__}\n\n"
+            "About Squeak",
+            f"Squeak {__version__}\n\n"
             "Manual scoring for rodent object exploration.\n"
             "Created by Karim Abouelnaga.",
         )

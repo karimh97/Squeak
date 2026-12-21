@@ -1,4 +1,4 @@
-"""Sniff app icon — programmatic generator.
+"""Squeak app icon — programmatic generator.
 
 Run as a module to write PNG assets to build_assets/:
     python -m squeak.icon
@@ -23,7 +23,7 @@ from PySide6.QtGui import (
 
 
 def render_icon(size: int) -> QImage:
-    """Render the Sniff icon at the given square pixel size.
+    """Render the Squeak icon at the given square pixel size.
 
     White rounded square with a centered black "S" and a small pink
     accent dot in the bottom-right echoing the "." from the wordmark.
@@ -101,7 +101,7 @@ def main() -> int:
 
     out_dir = Path(__file__).resolve().parent.parent / "build_assets"
     out_dir.mkdir(exist_ok=True)
-    iconset = out_dir / "Sniff.iconset"
+    iconset = out_dir / "Squeak.iconset"
     iconset.mkdir(exist_ok=True)
 
     # macOS iconset (Apple naming convention)
