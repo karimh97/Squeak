@@ -13,9 +13,9 @@ from .theme import manager as theme_manager
 
 def main() -> int:
     app = QApplication.instance() or QApplication(sys.argv)
-    app.setApplicationName("Sniff")
-    app.setApplicationDisplayName("Sniff")
-    app.setOrganizationName("Sniff")
+    app.setApplicationName("Squeak")
+    app.setApplicationDisplayName("Squeak")
+    app.setOrganizationName("Squeak")
     app.setStyle("Fusion")
 
     # Apply whichever theme the user last picked (defaults to dark).

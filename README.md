@@ -1,26 +1,26 @@
-<p align="center"><img src="build_assets/sniff_logo.png" width="290" alt="Sniff"></p>
+<p align="center"><img src="build_assets/squeak_logo.png" width="420" alt="Squeak"></p>
 
-# Sniff
+# Squeak
 
-Sniff helps researchers manually time rodent object exploration during Novel Object Recognition, Y-maze and related tasks. Score by watching the animal directly, using a live USB camera or playing a video file. The observer decides when exploration starts and stops.
+Squeak helps researchers manually time rodent object exploration during Novel Object Recognition, Y-maze and related tasks. Score by watching the animal directly, using a live USB camera or playing a video file. The observer decides when exploration starts and stops.
 
-## Download Sniff
+## Download Squeak
 
 **No GitHub account or Python required.** Choose one ZIP below. Skip the green Code button and the source code archives.
 
 | Computer | Download |
 | --- | --- |
-| Mac with Apple M-series chip | [Download for Apple Silicon](https://github.com/karimh97/Sniff/releases/latest/download/Sniff-macOS-Apple-Silicon.zip) |
-| Mac with Intel processor | [Download for Intel Mac](https://github.com/karimh97/Sniff/releases/latest/download/Sniff-macOS-Intel.zip) |
-| Windows 10 or 11 | [Download for Windows](https://github.com/karimh97/Sniff/releases/latest/download/Sniff-Windows.zip) |
+| Mac with Apple M-series chip | [Download for Apple Silicon](https://github.com/karimh97/Squeak/releases/latest/download/Squeak-macOS-Apple-Silicon.zip) |
+| Mac with Intel processor | [Download for Intel Mac](https://github.com/karimh97/Squeak/releases/latest/download/Squeak-macOS-Intel.zip) |
+| Windows 10 or 11 | [Download for Windows](https://github.com/karimh97/Squeak/releases/latest/download/Squeak-Windows.zip) |
 
-**Mac** · Double-click the ZIP, drag **Sniff.app** into Applications and open it there. Check Apple menu > About This Mac to identify your chip.
+**Mac** · Double-click the ZIP, drag **Squeak.app** into Applications and open it there. Check Apple menu > About This Mac to identify your chip.
 
-**Windows** · Right-click the ZIP, choose **Extract All**, then open **Sniff.exe** inside the extracted folder. Keep the folder together.
+**Windows** · Right-click the ZIP, choose **Extract All**, then open **Squeak.exe** inside the extracted folder. Keep the folder together.
 
 These builds are unsigned and may trigger a security warning. See the [installation and troubleshooting guide](INSTALL.md) for first launch, camera permissions and updates.
 
-Upgrading from Squeak 1.0? Download Sniff manually once. Your existing files stay in place. Confirm **Data location** before starting.
+Upgrading from Squeak 1.0? Download Squeak manually once. Your existing files stay in place. Confirm **Data location** before starting.
 
 ## Try a 30-second trial
 
@@ -30,13 +30,13 @@ Upgrading from Squeak 1.0? Download Sniff manually once. Your existing files sta
 4. Press **1** once, wait about five seconds and press **1** again. Repeat with **2** for about ten seconds. The active timer lights up. Tap each key once per transition.
 5. Let the clock finish. On Results, expect one bout per object and roughly 15 seconds of total exploration. Click **Quick save (both)** once and check for a trial CSV and a session master CSV before leaving Results.
 
-![Sniff scoring a familiar object during a practice trial](docs/sniff-scoring.png)
+![Squeak scoring a familiar object during a practice trial](docs/squeak-scoring.png)
 
 ## Set up an experiment
 
 Choose a template first, then adjust the duration, identifiers, object names and keys. Sample defaults to 5 minutes, Reactivation to 3, Test to 10 and Y-maze to 5. **Custom** lets you specify your own setup. Use **Add object** and give each object a distinct name and key. Select your study folder after practicing.
 
-![Sniff setup showing the Test template, data folder and video choices](docs/sniff-setup.png)
+![Squeak setup showing the Test template, data folder and video choices](docs/squeak-setup.png)
 
 | Observation method | Setup |
 | --- | --- |
@@ -52,10 +52,10 @@ The trial CSV includes metadata, a per-object summary and a timestamped event lo
 
 For two objects with nonzero total exploration, the discrimination index is `(second - first) / (second + first)` using exploration times. Put Familiar first and Novel second for a positive value when Novel receives more exploration.
 
-## Cite Sniff
+## Cite Squeak
 
-Please cite **Karim Abouelnaga** when using Sniff in research, presentations or publications. Include the version used.
+Please cite **Karim Abouelnaga** when using Squeak in research, presentations or publications. Include the version used.
 
-> Abouelnaga, K. (2026). *Sniff: A desktop app for manual scoring of rodent object exploration* (Version 1.1.0) [Computer software]. https://github.com/karimh97/Sniff/releases/tag/v1.1.0
+> Abouelnaga, K. (2026). *Squeak: A desktop app for manual scoring of rodent object exploration* (Version 1.1.1) [Computer software]. https://github.com/karimh97/Squeak/releases/tag/v1.1.1
 
-[Updates](INSTALL.md#updates) · [Report an issue](https://github.com/karimh97/Sniff/issues) · [Developer guide](docs/DEVELOPMENT.md) · [MIT license](LICENSE)
+[Updates](INSTALL.md#updates) · [Report an issue](https://github.com/karimh97/Squeak/issues) · [Developer guide](docs/DEVELOPMENT.md) · [MIT license](LICENSE)
