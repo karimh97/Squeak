@@ -300,6 +300,9 @@ class SetupView(QWidget):
         self._refresh_logo()
         brand_row.addWidget(self.logo_lbl)
         brand_row.addStretch(1)
+        self.track_btn = QPushButton("Track session")
+        brand_row.addWidget(self.track_btn)
+        brand_row.addSpacing(14)
         self.theme_btn = QPushButton(); self.theme_btn.setObjectName("ThemeToggle")
         self.theme_btn.setCursor(Qt.PointingHandCursor)
         self.theme_btn.clicked.connect(lambda: theme_manager().toggle())
@@ -401,6 +404,7 @@ class SetupView(QWidget):
         self.data_dir_edit.setReadOnly(True)
         self.data_dir_edit.setToolTip("Folder used for CSV files and camera recordings")
         data_browse_btn = QPushButton("Choose folder…")
+        self.data_browse_btn = data_browse_btn
         data_browse_btn.setCursor(Qt.PointingHandCursor)
         data_browse_btn.clicked.connect(self._browse_data_dir)
         data_lay.addWidget(self.data_dir_edit, 1)

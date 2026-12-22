@@ -166,7 +166,25 @@ class ResultsView(QWidget):
         footer.addWidget(export_btn)
         footer.addWidget(master_btn)
         footer.addWidget(save_both_btn)
+        self.single_trial_buttons = (back_btn, new_btn, export_btn, master_btn, save_both_btn)
+        self.session_note = QLabel()
+        self.session_note.setObjectName("Subtle")
+        self.session_note.setWordWrap(True)
+        self.session_note.setTextFormat(Qt.PlainText)
+        self.next_animal = QPushButton("Next animal")
+        self.next_animal.setObjectName("Primary")
+        self.retry_save = QPushButton("Retry save")
+        for widget in (self.session_note, self.retry_save, self.next_animal):
+            footer.addWidget(widget)
+            widget.hide()
         root.addLayout(footer)
+
+    def set_tracking(self, active: bool) -> None:
+        for button in self.single_trial_buttons:
+            button.setVisible(not active)
+        self.session_note.setVisible(active)
+        self.next_animal.setVisible(active)
+        self.retry_save.hide()
 
     # ------------------------------------------------------------------
     def load_results(self, scorer: Scorer, meta: dict) -> None:

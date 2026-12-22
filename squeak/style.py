@@ -448,6 +448,16 @@ QRadioButton:disabled, QCheckBox:disabled {{ color: {p.text_3}; }}
 
 /* ---- Misc ---- */
 
+QProgressBar {{
+    background-color: {p.border_2};
+    border: none;
+    border-radius: 4px;
+}}
+QProgressBar::chunk {{
+    background-color: {p.success};
+    border-radius: 4px;
+}}
+
 QToolTip {{
     background-color: {p.surface_2};
     color: {p.text};

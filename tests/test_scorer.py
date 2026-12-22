@@ -69,6 +69,8 @@ class ScorerTests(unittest.TestCase):
         self.clock.value = 106.5
         scorer.stop()
 
+        self.clock.value += 60
+        self.assertAlmostEqual(scorer.now(), 6.5)
         stat = scorer.stats()[0]
         self.assertAlmostEqual(stat.total_time, 4.5)
         self.assertEqual(stat.bouts, 1)

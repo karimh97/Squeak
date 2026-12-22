@@ -2,13 +2,19 @@
 
 from __future__ import annotations
 
-from PySide6.QtCore import QSettings, QTimer, QUrl
+from pathlib import Path
+
+from PySide6.QtCore import QSettings, QTimer, QUrl, Qt
 from PySide6.QtGui import QAction, QDesktopServices, QKeySequence, QShortcut
-from PySide6.QtWidgets import QMainWindow, QMessageBox, QStackedWidget
+from PySide6.QtWidgets import (
+    QFileDialog, QHBoxLayout, QInputDialog, QLabel, QMainWindow, QMessageBox,
+    QProgressBar, QPushButton, QStackedWidget, QVBoxLayout, QWidget,
+)
 
 from . import __version__
 from .results_view import ResultsView
 from .scoring_view import ScoringView
+from .session import Session
 from .setup_view import SetupView, TrialConfig
 from .update_checker import (
     LATEST_RELEASE_PAGE,
@@ -30,7 +36,35 @@ class MainWindow(QMainWindow):
         self.setMinimumSize(1100, 720)
 
         self.stack = QStackedWidget()
-        self.setCentralWidget(self.stack)
+        central = QWidget()
+        self.setCentralWidget(central)
+        layout = QVBoxLayout(central)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(0)
+        self.tracker = QWidget()
+        bar = QHBoxLayout(self.tracker)
+        bar.setContentsMargins(40, 12, 40, 0)
+        bar.setSpacing(16)
+        self.session_title = QLabel()
+        self.session_title.setTextFormat(Qt.PlainText)
+        self.session_title.setObjectName("H2")
+        self.progress = QProgressBar()
+        self.progress.setTextVisible(False)
+        self.progress.setFixedHeight(8)
+        self.progress.setAccessibleName("Animals saved")
+        self.count = QLabel()
+        self.count.setObjectName("StatusText")
+        self.finish = QPushButton("Finish session")
+        self.finish.clicked.connect(self._finish_session)
+        bar.addWidget(self.session_title)
+        bar.addWidget(self.progress, 1)
+        bar.addWidget(self.count)
+        bar.addWidget(self.finish)
+        layout.addWidget(self.tracker)
+        layout.addWidget(self.stack, 1)
+        self.tracker.hide()
+        self.session: Session | None = None
+        self.unsaved = False
 
         self.setup_view = SetupView()
         self.scoring_view = ScoringView()
@@ -40,6 +74,10 @@ class MainWindow(QMainWindow):
             self.stack.addWidget(w)
 
         self.setup_view.start_requested.connect(self._on_start_trial)
+        self.setup_view.track_btn.clicked.connect(self._start_session)
+        self.results_view.next_animal.clicked.connect(self._next_animal)
+        self.results_view.retry_save.clicked.connect(self._save_animal)
+        self.stack.currentChanged.connect(self._refresh_tracker)
         self.scoring_view.trial_finished.connect(self._on_trial_finished)
         self.scoring_view.exit_requested.connect(self._show_setup)
         self.results_view.new_trial_requested.connect(self._on_new_trial_same_config)
@@ -89,6 +127,13 @@ class MainWindow(QMainWindow):
         )
 
     def _on_start_trial(self, config: TrialConfig) -> None:
+        if self.session:
+            try:
+                self.session.validate(config.animal_id)
+            except ValueError as exc:
+                QMessageBox.warning(self, "Animal ID", str(exc))
+                return
+            config.data_dir = self.session.folder
         self._last_config = config
         self.scoring_view.load_trial(config)
         self.stack.setCurrentWidget(self.scoring_view)
@@ -96,6 +141,133 @@ class MainWindow(QMainWindow):
     def _on_trial_finished(self, scorer, meta: dict) -> None:
         self.results_view.load_results(scorer, meta)
         self.stack.setCurrentWidget(self.results_view)
+        if self.session:
+            self._save_animal()
+
+    def _start_session(self) -> None:
+        setup = self.setup_view
+        name = setup.session.text().strip()
+        if not name:
+            name, ok = QInputDialog.getText(self, "Track session", "Session name")
+            if not ok:
+                return
+        target, ok = QInputDialog.getInt(
+            self, "Track session", "Expected number of animals", 12, 1, 9999
+        )
+        if not ok:
+            return
+        try:
+            self.session = Session(Path(setup.data_dir_edit.text()).expanduser(), name, target)
+        except (OSError, ValueError) as exc:
+            QMessageBox.warning(self, "Cannot start session", str(exc))
+            return
+        setup.session.setText(self.session.name)
+        self._set_tracking(True)
+        self._refresh_tracker()
+        setup.animal_id.setFocus()
+        setup.animal_id.selectAll()
+
+    def _set_tracking(self, active: bool) -> None:
+        setup = self.setup_view
+        setup.track_btn.setVisible(not active)
+        setup.session.setReadOnly(active)
+        setup.data_browse_btn.setEnabled(not active)
+        self.results_view.set_tracking(active)
+        self.tracker.setVisible(active)
+
+    def _refresh_tracker(self) -> None:
+        session = self.session
+        if not session:
+            return
+        saved = len(session.animals)
+        self.session_title.setText(self.session_title.fontMetrics().elidedText(
+            session.name, Qt.ElideRight, 260
+        ))
+        self.session_title.setToolTip(str(session.folder))
+        self.progress.setRange(0, session.target)
+        self.progress.setValue(saved)
+        self.count.setText(f"{saved} of {session.target} animals saved")
+        self.count.setToolTip(", ".join(session.animals))
+        self.finish.setEnabled(not self.unsaved and self.stack.currentWidget() is not self.scoring_view)
+        self.finish.setText("Save and finish session" if saved else "Cancel session")
+        self.results_view.next_animal.setVisible(not self.unsaved and saved < session.target)
+        self.results_view.retry_save.setVisible(self.unsaved)
+
+    def _save_animal(self) -> None:
+        view = self.results_view
+        try:
+            self.session.save(view.scorer, view.meta)
+        except (OSError, ValueError) as exc:
+            self.unsaved = True
+            view.session_note.setText("Trial not saved. Resolve the file error and retry.")
+            self._refresh_tracker()
+            QMessageBox.critical(self, "Could not save trial", str(exc))
+            return
+        self.unsaved = False
+        self._refresh_tracker()
+        view.session_note.setText(f"Saved {self.session.animals[-1]} and updated master.csv")
+        view.session_note.setToolTip(str(self.session.folder))
+
+    def _next_animal(self) -> None:
+        self.setup_view.animal_id.clear()
+        self._show_setup()
+        self.setup_view.animal_id.setFocus()
+
+    def _finish_session(self) -> None:
+        session = self.session
+        saved = len(session.animals)
+        if saved:
+            dialog = QMessageBox(self)
+            dialog.setTextFormat(Qt.PlainText)
+            dialog.setWindowTitle("Finish session")
+            title = "Finish early?" if saved < session.target else "Session complete"
+            dialog.setText(f"{title}  {saved} of {session.target} animals saved")
+            dialog.setInformativeText(
+                f"master.csv and {saved} individual CSV files are saved in\n{session.folder}"
+            )
+            dialog.setDetailedText("\n".join(session.animals))
+            done = dialog.addButton("Finish", QMessageBox.AcceptRole)
+            copy = dialog.addButton("Save CSV copy...", QMessageBox.ActionRole)
+            cancel = dialog.addButton(QMessageBox.Cancel)
+            dialog.setDefaultButton(cancel if saved < session.target else done)
+            dialog.exec()
+            if dialog.clickedButton() is copy:
+                parent = QFileDialog.getExistingDirectory(self, "Save session copy")
+                if not parent:
+                    return
+                dest = Path(parent) / session.folder.name
+                if session.folder.resolve() in dest.resolve().parents:
+                    QMessageBox.warning(self, "Choose another folder", "Choose a location outside this session.")
+                    return
+                try:
+                    session.copy_csvs(dest)
+                except OSError as exc:
+                    QMessageBox.warning(self, "Copy failed", str(exc))
+                    return
+            elif dialog.clickedButton() is not done:
+                return
+        else:
+            try:
+                session.folder.rmdir()
+            except OSError:
+                pass  # Preserve recordings from discarded trials.
+        self.session = None
+        self._set_tracking(False)
+        self._next_animal()
+
+    def closeEvent(self, event) -> None:
+        if self.session:
+            if self.stack.currentWidget() is self.scoring_view:
+                event.ignore()
+                QMessageBox.information(self, "Trial open", "Use Stop to save the trial or Back to discard it before closing.")
+                return
+            message = ("The current trial is unsaved." if self.unsaved else
+                       "Saved files will remain, but the tracker cannot resume after closing.")
+            if QMessageBox.question(self, "Close session?", message + " Close anyway?",
+                                    QMessageBox.Yes | QMessageBox.No, QMessageBox.No) != QMessageBox.Yes:
+                event.ignore()
+                return
+        super().closeEvent(event)
 
     def _on_new_trial_same_config(self) -> None:
         if self._last_config is None:

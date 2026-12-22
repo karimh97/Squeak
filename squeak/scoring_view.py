@@ -607,7 +607,7 @@ class ScoringView(QWidget):
             self, "Stop trial?", "End this trial now and view results?",
             QMessageBox.Yes | QMessageBox.No, QMessageBox.Yes,
         )
-        if ret != QMessageBox.Yes: return
+        if ret != QMessageBox.Yes or self.scorer.is_stopped(): return
         self._finish_trial(manual=True)
 
     def _on_toggle_object(self, name: str) -> None:
@@ -650,6 +650,7 @@ class ScoringView(QWidget):
         self._set_status("done", "DONE")
         self._append_log(self.scorer.now(), "trial", "stop" if manual else "auto-stop")
         meta = self._build_meta()
+        meta["end_reason"] = "manual" if manual else "timer"
         self.trial_finished.emit(self.scorer, meta)
 
     def _build_meta(self) -> dict:
@@ -719,7 +720,7 @@ class ScoringView(QWidget):
                 self, "Discard trial?", "A trial is in progress. Leave without saving?",
                 QMessageBox.Yes | QMessageBox.No, QMessageBox.No,
             )
-            if ret != QMessageBox.Yes: return
+            if ret != QMessageBox.Yes or self.scorer.is_stopped(): return
             self.scorer.stop()
         self.tick_timer.stop()
         if self.video is not None:

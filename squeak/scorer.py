@@ -41,6 +41,7 @@ class Scorer:
 
         self._t0: Optional[float] = None    # wall clock at trial start
         self._stopped: bool = False
+        self._elapsed_at_stop: Optional[float] = None
         self._paused: bool = False
         self._pause_started_wall: Optional[float] = None
         self._paused_total: float = 0.0
@@ -75,6 +76,7 @@ class Scorer:
         for name in list(self._active_starts.keys()):
             self._close_bout(name, t)
         self._stopped = True
+        self._elapsed_at_stop = t
 
     # --- scoring -------------------------------------------------------
 
@@ -103,6 +105,8 @@ class Scorer:
     # --- queries -------------------------------------------------------
 
     def now(self) -> float:
+        if self._elapsed_at_stop is not None:
+            return self._elapsed_at_stop
         if self._t0 is None:
             return 0.0
         if self._paused and self._pause_started_wall is not None:

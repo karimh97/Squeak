@@ -56,6 +56,16 @@ If you've already recorded the trial, choose **Video file** and click **Browse**
 
 Press **Space** to pause or resume. Pausing ends any active bout, so tap the object's key again if exploration continues when you resume. A video file pauses with the clock. A live camera keeps recording through the pause. Use **Stop** to end a trial early.
 
+## Tracking a session
+
+For a Choice session with 12 animals, pick your **Data location**, enter `Choice` under **Session**, then click **Track session** and enter `12`.
+
+Score the first animal as usual. When the trial ends, Squeak saves the results and updates the count at the top of the screen. Click **Next animal** and enter a new ID. You can use each ID once per session. **Stop** counts as a saved trial and is marked `manual` in the CSV. Use **Back** to discard a trial and try again.
+
+Click **Save and finish session** when you're done, even if you ran fewer animals than planned. You'll see the folder containing `master.csv` and a numbered CSV for each animal. **Save CSV copy** puts those files in another location without copying the videos.
+
+You can close Squeak without losing previously saved trials, but you can't resume the tracker after closing the app.
+
 ## What gets saved?
 
 **Quick save (both)** writes a CSV for the individual trial and adds one row to the session's master CSV. The trial file includes the start and stop times for each bout, which is useful if you want to go back and check a score. Camera recordings are saved separately in the **Videos** folder as MP4 or AVI files.
@@ -76,6 +86,6 @@ If something doesn't work in your lab, [let me know here](https://github.com/kar
 
 If you use Squeak in your research, I'd appreciate a citation. Please include the version you used.
 
-> Abouelnaga, K. (2026). *Squeak: A desktop app for manual scoring of rodent object exploration* (Version 1.1.1) [Computer software]. https://github.com/karimh97/Squeak/releases/tag/v1.1.1
+> Abouelnaga, K. (2026). *Squeak: A desktop app for manual scoring of rodent object exploration* (Version 1.2.0) [Computer software]. https://github.com/karimh97/Squeak/releases/tag/v1.2.0
 
 [Updates](INSTALL.md#updates) · [Developer guide](docs/DEVELOPMENT.md) · [MIT license](LICENSE)
