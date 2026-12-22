@@ -1,11 +1,9 @@
 ## Download Squeak
 
-Choose the package that matches your computer under **Assets** below. Squeak is
-a standalone app; Python and a GitHub account are not required.
+Under **Assets**, pick the ZIP for your computer. You can skip the source code files.
 
-- **M-series Mac:** `Squeak-macOS-Apple-Silicon.zip`
-- **Older Intel Mac:** `Squeak-macOS-Intel.zip`
-- **Windows 10 or 11:** `Squeak-Windows.zip`
+- **Mac with an M-series chip** · `Squeak-macOS-Apple-Silicon.zip`
+- **Intel Mac** · `Squeak-macOS-Intel.zip`
+- **Windows 10 or 11** · `Squeak-Windows.zip`
 
-See the [installation guide](https://github.com/karimh97/Squeak/blob/main/INSTALL.md)
-for step-by-step instructions and first-launch security guidance.
+If you're new to Squeak, I've put together [installation instructions](https://github.com/karimh97/Squeak/blob/main/INSTALL.md) and a [30-second practice trial](https://github.com/karimh97/Squeak#try-a-30-second-trial) you can run without a camera.
