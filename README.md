@@ -58,9 +58,14 @@ Press **Space** to pause or resume. Pausing ends any active bout, so tap the obj
 
 ## Tracking a session
 
-For a Choice session with 12 animals, pick your **Data location**, enter `Choice` under **Session**, then click **Track session** and enter `12`.
+You can track your progress through any session, whether it's Sample, Reactivation, Choice, or something else. The tracker counts how many animals you've scored. It doesn't change your trial settings.
 
-Score the first animal as usual. When the trial ends, Squeak saves the results and updates the count at the top of the screen. Click **Next animal** and enter a new ID. You can use each ID once per session. **Stop** counts as a saved trial and is marked `manual` in the CSV. Use **Back** to discard a trial and try again.
+1. Choose your **Data location** and enter a name under **Session**.
+2. Click **Track session** and enter the number of animals you plan to score.
+3. Enter the first animal's ID and score the trial as usual. Squeak saves the results and updates the progress bar at the top of the screen.
+4. Click **Next animal** and enter the next ID. Each ID can be used once per session.
+
+If you end a trial early with **Stop**, it counts toward your total and is marked `manual` in the CSV. To discard a trial and try again, use **Back** instead.
 
 Click **Save and finish session** when you're done, even if you ran fewer animals than planned. You'll see the folder containing `master.csv` and a numbered CSV for each animal. **Save CSV copy** puts those files in another location without copying the videos.
 
