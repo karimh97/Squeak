@@ -2,60 +2,80 @@
 
 # Squeak
 
-Squeak helps researchers manually time rodent object exploration during Novel Object Recognition, Y-maze and related tasks. Score by watching the animal directly, using a live USB camera or playing a video file. The observer decides when exploration starts and stops.
+I made Squeak for our lab to score how long rats and mice spend exploring each object during an object recognition task. I wanted to be able to keep my eyes on the animal and do the scoring with one hand.
+
+For example, when a rat starts exploring the familiar object, I press **1**. When it stops, I press **1** again. I do the same with **2** for the novel object. Squeak keeps track of the time and the number of visits to each object.
+
+You can score live or from a recording. Either way, you decide what counts as exploration.
 
 ## Download Squeak
 
-**No GitHub account or Python required.** Choose one ZIP below. Skip the green Code button and the source code archives.
+You don't need a GitHub account or Python. Just download the ZIP for your computer.
 
 | Computer | Download |
 | --- | --- |
-| Mac with Apple M-series chip | [Download for Apple Silicon](https://github.com/karimh97/Squeak/releases/latest/download/Squeak-macOS-Apple-Silicon.zip) |
-| Mac with Intel processor | [Download for Intel Mac](https://github.com/karimh97/Squeak/releases/latest/download/Squeak-macOS-Intel.zip) |
-| Windows 10 or 11 | [Download for Windows](https://github.com/karimh97/Squeak/releases/latest/download/Squeak-Windows.zip) |
+| Mac with an M-series chip | [Mac (Apple Silicon)](https://github.com/karimh97/Squeak/releases/latest/download/Squeak-macOS-Apple-Silicon.zip) |
+| Mac with an Intel processor | [Mac (Intel)](https://github.com/karimh97/Squeak/releases/latest/download/Squeak-macOS-Intel.zip) |
+| Windows 10 or 11 | [Windows](https://github.com/karimh97/Squeak/releases/latest/download/Squeak-Windows.zip) |
 
-**Mac** · Double-click the ZIP, drag **Squeak.app** into Applications and open it there. Check Apple menu > About This Mac to identify your chip.
+On a **Mac**, double-click the ZIP and drag **Squeak.app** into Applications. If you're unsure which Mac you have, check **Apple menu > About This Mac**.
 
-**Windows** · Right-click the ZIP, choose **Extract All**, then open **Squeak.exe** inside the extracted folder. Keep the folder together.
+On **Windows**, right-click the ZIP, choose **Extract All**, then open **Squeak.exe** from inside the extracted folder. Keep the whole folder together.
 
-These builds are unsigned and may trigger a security warning. See the [installation and troubleshooting guide](INSTALL.md) for first launch, camera permissions and updates.
-
-Upgrading from Squeak 1.0? Download Squeak manually once. Your existing files stay in place. Confirm **Data location** before starting.
+Squeak is currently unsigned, so you may see a warning the first time you open it. I've included [instructions for Mac and Windows](INSTALL.md) if you get stuck.
 
 ## Try a 30-second trial
 
-1. Select **Test**, enter `Demo01` as the animal ID and `Practice` as the session. Change the duration to **0 min 30 s**.
-2. Select **No video (live observation)**. Under **Data location**, choose a separate practice folder. Leave Familiar assigned to **1** and Novel to **2**.
-3. Click **Start trial** to open scoring. Click **Start** when observation begins.
-4. Press **1** once, wait about five seconds and press **1** again. Repeat with **2** for about ten seconds. The active timer lights up. Tap each key once per transition.
-5. Let the clock finish. On Results, expect one bout per object and roughly 15 seconds of total exploration. Click **Quick save (both)** once and check for a trial CSV and a session master CSV before leaving Results.
+Before you score your first animal, I'd suggest doing a quick run without a camera so you can see what gets saved.
 
-![Squeak scoring a familiar object during a practice trial](docs/squeak-scoring.png)
+1. Choose **Test**. Enter `Demo01` for the animal ID and `Practice` for the session. Set the timer to **0 min 30 s**.
+2. Choose **No video (live observation)** and pick a practice folder under **Data location**.
+3. Click **Start trial**. This takes you to the scoring screen. The clock starts when you click **Start**.
+4. Tap **1**, wait about five seconds, then tap **1** again. Do the same with **2** for ten seconds. You don't have to hold either key down.
+5. Let the trial finish. You should see one bout for each object and about 15 seconds of exploration in total. Click **Quick save (both)** once before leaving the results screen.
 
-## Set up an experiment
+![The Familiar timer running while the Novel timer is stopped](docs/squeak-scoring.png)
 
-Choose a template first, then adjust the duration, identifiers, object names and keys. Sample defaults to 5 minutes, Reactivation to 3, Test to 10 and Y-maze to 5. **Custom** lets you specify your own setup. Use **Add object** and give each object a distinct name and key. Select your study folder after practicing.
+## Setting up your own trials
 
-![Squeak setup showing the Test template, data folder and video choices](docs/squeak-setup.png)
+I set the defaults to match the timing we use in the lab. **Sample** is 5 minutes, **Reactivation** is 3 minutes and **Test** is 10 minutes. There's also a 5-minute **Y-maze** template.
 
-| Observation method | Setup |
-| --- | --- |
-| Direct observation | Choose **No video** for large timers. |
-| USB camera | Connect the camera before launching, choose **Webcam** and select the device. Check the preview. To save video, enable **Record camera video with trial**, click **Start + Record** on the scoring screen and check for **REC**. |
-| Existing recording | Choose **Video file**, click **Browse** and select the file. Playback starts with the scoring clock. |
+Pick a template first, then change the duration, object names and keys to fit your protocol. For more than two objects, click **Add object** and give each one its own name and key.
 
-**Space** pauses or resumes scoring. Pausing closes active bouts. Start a new bout if exploration continues after resuming. File playback pauses with scoring. Live camera recording continues through pauses. **Stop** ends the trial early.
+One thing to double-check after the practice run is **Data location**. Squeak remembers the last folder you picked.
 
-## Find your results
+![Trial setup with the Test template selected](docs/squeak-setup.png)
 
-The trial CSV includes metadata, a per-object summary and a timestamped event log. Quick save also appends a row to the session master CSV. Recordings go into the **Videos** subfolder as MP4 or AVI. Check that a practice recording plays back before using a new camera for research.
+### Scoring live or from video
 
-For two objects with nonzero total exploration, the discrimination index is `(second - first) / (second + first)` using exploration times. Put Familiar first and Novel second for a positive value when Novel receives more exploration.
+If you're watching the animal directly, choose **No video**. That leaves more room on screen for the timers.
+
+For a **USB camera**, plug it in before opening Squeak. Choose **Webcam**, select your camera and check the preview. To keep a recording, tick **Record camera video with trial** and click **Start + Record**. Look for **REC** and play back a short test recording before your first session.
+
+If you've already recorded the trial, choose **Video file** and click **Browse**. The video starts with the trial clock.
+
+Press **Space** to pause or resume. Pausing ends any active bout, so tap the object's key again if exploration continues when you resume. A video file pauses with the clock. A live camera keeps recording through the pause. Use **Stop** to end a trial early.
+
+## What gets saved?
+
+**Quick save (both)** writes a CSV for the individual trial and adds one row to the session's master CSV. The trial file includes the start and stop times for each bout, which is useful if you want to go back and check a score. Camera recordings are saved separately in the **Videos** folder as MP4 or AVI files.
+
+For Novel Object Recognition, put **Familiar first** and **Novel second**. With that order, Squeak calculates the discrimination index as
+
+```
+(novel time - familiar time) / (novel time + familiar time)
+```
+
+A positive score means more time with the novel object. Reversing the object order flips the sign. If neither object was explored, the index is undefined.
+
+## Feedback
+
+If something doesn't work in your lab, [let me know here](https://github.com/karimh97/Squeak/issues). It helps to include your operating system, Squeak version and what you were doing when it happened. Please leave animal IDs and other study details out of public screenshots.
 
 ## Cite Squeak
 
-Please cite **Karim Abouelnaga** when using Squeak in research, presentations or publications. Include the version used.
+If you use Squeak in your research, I'd appreciate a citation. Please include the version you used.
 
 > Abouelnaga, K. (2026). *Squeak: A desktop app for manual scoring of rodent object exploration* (Version 1.1.1) [Computer software]. https://github.com/karimh97/Squeak/releases/tag/v1.1.1
 
-[Updates](INSTALL.md#updates) · [Report an issue](https://github.com/karimh97/Squeak/issues) · [Developer guide](docs/DEVELOPMENT.md) · [MIT license](LICENSE)
+[Updates](INSTALL.md#updates) · [Developer guide](docs/DEVELOPMENT.md) · [MIT license](LICENSE)
