@@ -30,7 +30,14 @@ class Scorer:
     """Toggle-style scorer: a hotkey press starts an exploration bout, the
     next press ends it. Trial time excludes any time the trial was paused."""
 
-    def __init__(self, objects: list[ObjectConfig], duration: Optional[float] = None):
+    def __init__(self, objects: list[ObjectConfig], duration: Optional[float] = None,
+                 threshold: Optional[float] = None, rule: str = "combined"):
+        if rule not in ("combined", "any", "all") or (threshold is not None and threshold <= 0):
+            raise ValueError("Invalid exploration cutoff")
+        self.threshold = threshold
+        self.rule = rule
+        self.deadline = duration
+        self.reason = "timer"
         self.objects = objects
         self.duration = duration  # seconds, or None for open-ended
 
@@ -60,12 +67,14 @@ class Scorer:
         for name in list(self._active_starts.keys()):
             self._close_bout(name, t)
         self._paused = True
-        self._pause_started_wall = time.monotonic()
+        if self.deadline is None or t < self.deadline:
+            self._schedule(t)
+        self._pause_started_wall = self._t0 + self._paused_total + t
 
     def resume(self) -> None:
         if not self._paused or self._stopped:
             return
-        self._paused_total += time.monotonic() - (self._pause_started_wall or time.monotonic())
+        self._paused_total += time.monotonic() - self._pause_started_wall
         self._paused = False
         self._pause_started_wall = None
 
@@ -87,13 +96,41 @@ class Scorer:
         if object_name not in self._accum:
             return False  # unknown object
         t = self.now()
+        if self.deadline is not None and t >= self.deadline:
+            return self.is_active(object_name)
         if object_name in self._active_starts:
             self._close_bout(object_name, t)
+            self._schedule(t)
             return False
         self._active_starts[object_name] = t
         self._bouts[object_name] += 1
         self.events.append(ScoringEvent(object_name, 'start', t))
+        self._schedule(t)
         return True
+
+    def _schedule(self, t: float) -> None:
+        # Between key events each active track gains one second per second.
+        # Compute the exact crossing now, independent of the GUI refresh rate.
+        self.deadline, self.reason = self.duration, "timer"
+        if not self.threshold or not self._active_starts:
+            return
+        remaining = {name: self.threshold - self._time_at(name, t) for name in self._accum}
+        active = self._active_starts
+        if self.rule == "combined":
+            delay = (self.threshold - sum(self._time_at(n, t) for n in remaining)) / len(active)
+        elif self.rule == "any":
+            delay = min(remaining[n] for n in active)
+        else:
+            if any(left > 1e-9 and name not in active for name, left in remaining.items()):
+                return
+            delay = max(remaining.values())
+        crossing = t + max(0, delay)
+        if self.duration is None or crossing < self.duration:
+            self.deadline, self.reason = crossing, "exploration_limit"
+
+    def progress(self) -> float:
+        totals = [self.time_for(n) for n in self._accum]
+        return {"combined": sum, "any": max, "all": min}[self.rule](totals)
 
     def _close_bout(self, name: str, t: float) -> None:
         start = self._active_starts.pop(name, None)
@@ -111,12 +148,16 @@ class Scorer:
             return 0.0
         if self._paused and self._pause_started_wall is not None:
             return self._pause_started_wall - self._t0 - self._paused_total
-        return time.monotonic() - self._t0 - self._paused_total
+        elapsed = time.monotonic() - self._t0 - self._paused_total
+        return min(elapsed, self.deadline) if self.deadline is not None else elapsed
 
     def time_for(self, name: str) -> float:
+        return self._time_at(name, self.now())
+
+    def _time_at(self, name: str, t: float) -> float:
         base = self._accum.get(name, 0.0)
         if name in self._active_starts:
-            base += max(0.0, self.now() - self._active_starts[name])
+            base += max(0.0, t - self._active_starts[name])
         return base
 
     def bouts_for(self, name: str) -> int:
@@ -135,9 +176,7 @@ class Scorer:
         return self._t0 is not None
 
     def is_complete(self) -> bool:
-        if self.duration is None:
-            return False
-        return self.now() >= self.duration
+        return self.deadline is not None and self.now() >= self.deadline
 
     def stats(self) -> list[ObjectStats]:
         out = []

@@ -6,7 +6,7 @@ I made Squeak for our lab to score how long rats and mice spend exploring each o
 
 For example, when a rat starts exploring the familiar object, I press **1**. When it stops, I press **1** again. I do the same with **2** for the novel object. Squeak keeps track of the time and the number of visits to each object.
 
-You can score live or from a recording. Either way, you decide what counts as exploration.
+You can also hold the key during exploration and release it when the animal moves away. You can score live or from a recording. Either way, you decide what counts as exploration.
 
 ## Download Squeak
 
@@ -22,6 +22,8 @@ On a **Mac**, double-click the ZIP and drag **Squeak.app** into Applications. If
 
 On **Windows**, right-click the ZIP, choose **Extract All**, then open **Squeak.exe** from inside the extracted folder. Keep the whole folder together.
 
+**Already using Squeak?** Open it while online and choose **View release** when prompted. If you don't see the prompt, try **Help > Check for Updates** from setup. [How to replace the old version](INSTALL.md#updates)
+
 Squeak is currently unsigned, so you may see a warning the first time you open it. I've included [instructions for Mac and Windows](INSTALL.md) if you get stuck.
 
 ## Try a 30-second trial
@@ -29,7 +31,7 @@ Squeak is currently unsigned, so you may see a warning the first time you open i
 Before you score your first animal, I'd suggest doing a quick run without a camera so you can see what gets saved.
 
 1. Choose **Test**. Enter `Demo01` for the animal ID and `Practice` for the session. Set the timer to **0 min 30 s**.
-2. Choose **No video (live observation)** and pick a practice folder under **Data location**.
+2. Choose **No video (live observation)** and **Toggle to score**. Leave **Stop at exploration target** unchecked and pick a practice folder under **Data location**.
 3. Click **Start trial**. This takes you to the scoring screen. The clock starts when you click **Start**.
 4. Tap **1**, wait about five seconds, then tap **1** again. Do the same with **2** for ten seconds. You don't have to hold either key down.
 5. Let the trial finish. You should see one bout for each object and about 15 seconds of exploration in total. Click **Quick save (both)** once before leaving the results screen.
@@ -54,7 +56,25 @@ For a **USB camera**, plug it in before opening Squeak. Choose **Webcam**, selec
 
 If you've already recorded the trial, choose **Video file** and click **Browse**. The video starts with the trial clock.
 
-Press **Space** to pause or resume. Pausing ends any active bout, so tap the object's key again if exploration continues when you resume. A video file pauses with the clock. A live camera keeps recording through the pause. Use **Stop** to end a trial early.
+Press **Space** to pause or resume. Pausing ends any active bout. Start a new bout if exploration continues when you resume. A video file pauses with the clock. A live camera keeps recording through the pause. Use **Stop** to end a trial early.
+
+### Scoring modes and the timeline
+
+Under **Objects to score**, choose **Toggle to score** to tap once to start a bout and again to end it. With **Hold to score**, hold the object's key during exploration and release it when the animal moves away. Pausing or switching away from Squeak ends a held bout. Press the key again when you're ready to score.
+
+Each row of the timeline shows one object. Hover over a bar for the start, end and duration of that bout. Click **Event log** to see the timestamps instead. On the results screen, **Export PDF** saves the timeline as a vector figure.
+
+### Ending a trial at an exploration target
+
+For a sample trial that ends after 3 minutes or 30 seconds of exploration, set the clock to **3 min 0 s**, check **Stop at exploration target**, and enter **30 s**. Whichever limit comes first ends the trial and stops video recording.
+
+- **Combined across objects** adds up the object timers. For example, 18 seconds on A and 12 on B reaches 30 seconds. If you score two objects at once, both timers count.
+- **Any one object** stops when the first object reaches 30 seconds.
+- **Every object** waits until all objects have at least 30 seconds each. You can keep scoring an object after it reaches 30 seconds.
+
+The target adds up separate bouts. **Open-ended** removes the time limit only. Choosing a new template turns the exploration target off.
+
+With a target enabled, an automatic stop saves the individual CSV in **Data location**. Use **Append to master** to add it to a master sheet. In a tracked session both files are saved automatically. The CSV records the scoring mode, limits, rule and reason the trial ended.
 
 ## Tracking a session
 
@@ -91,6 +111,6 @@ If something doesn't work in your lab, [let me know here](https://github.com/kar
 
 If you use Squeak in your research, I'd appreciate a citation. Please include the version you used.
 
-> Abouelnaga, K. (2026). *Squeak: A desktop app for manual scoring of rodent object exploration* (Version 1.2.0) [Computer software]. https://github.com/karimh97/Squeak/releases/tag/v1.2.0
+> Abouelnaga, K. (2026). *Squeak: A desktop app for manual scoring of rodent object exploration* (Version 1.3.0) [Computer software]. https://github.com/karimh97/Squeak/releases/tag/v1.3.0
 
 [Updates](INSTALL.md#updates) · [Developer guide](docs/DEVELOPMENT.md) · [MIT license](LICENSE)

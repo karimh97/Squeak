@@ -7,6 +7,7 @@ import re
 from typing import Optional
 
 from PySide6.QtCore import (
+    QEvent,
     Property,
     QEasingCurve,
     QPropertyAnimation,
@@ -17,12 +18,11 @@ from PySide6.QtCore import (
 from PySide6.QtGui import (
     QColor,
     QImage,
-    QKeySequence,
     QPainter,
     QPixmap,
-    QShortcut,
 )
 from PySide6.QtWidgets import (
+    QProgressBar,
     QFrame,
     QGridLayout,
     QHBoxLayout,
@@ -43,6 +43,7 @@ from .setup_view import TrialConfig
 from .storage import DEFAULT_DATA_DIR
 from .theme import manager as theme_manager
 from .video_source import VideoSource
+from .timeline import Timeline, track_color
 
 
 def _fmt_clock(secs: float) -> str:
@@ -64,7 +65,7 @@ def _grid_cols(n: int) -> int:
     """Number of columns to lay out N object cards in a grid."""
     if n <= 1: return 1
     if n <= 3: return n          # 1 row for 1-3
-    if n <= 4: return 2          # 2x2 for 4
+    if n == 4: return 4
     if n <= 6: return 3          # 2x3 for 5-6
     return 4                     # 4 cols for 7+
 
@@ -156,6 +157,9 @@ class ObjectCard(QFrame):
             lay.setSpacing(6)
 
         top = QHBoxLayout(); top.setSpacing(8)
+        self.swatch = QLabel()
+        self.swatch.setFixedSize(12, 12)
+        top.addWidget(self.swatch)
         name_lbl = QLabel(name)
         name_lbl.setObjectName("ObjectNameBig" if large else "ObjectName")
         key_lbl = QLabel(hotkey.upper())
@@ -223,7 +227,8 @@ class ScoringView(QWidget):
         self.video: Optional[VideoSource] = None
         self.config: Optional[TrialConfig] = None
         self.object_cards: dict[str, ObjectCard] = {}
-        self._shortcuts: list[QShortcut] = []
+        self._keys = {}
+        self._held = {}
         self._has_video_mode: Optional[bool] = None
         self.recording_path: Optional[Path] = None
 
@@ -240,8 +245,8 @@ class ScoringView(QWidget):
 
         # Outer skeleton
         self.root = QVBoxLayout(self)
-        self.root.setContentsMargins(28, 22, 28, 22)
-        self.root.setSpacing(18)
+        self.root.setContentsMargins(28, 14, 28, 14)
+        self.root.setSpacing(12)
 
         self.header_widget = self._build_header()
         self.root.addWidget(self.header_widget)
@@ -320,12 +325,34 @@ class ScoringView(QWidget):
 
     def _build_log(self) -> QFrame:
         card = QFrame(); card.setObjectName("Card")
-        lay = QVBoxLayout(card); lay.setContentsMargins(18, 14, 18, 14); lay.setSpacing(8)
-        cap = QLabel("EVENT LOG"); cap.setObjectName("Caption")
+        lay = QVBoxLayout(card); lay.setContentsMargins(16, 6, 16, 8); lay.setSpacing(2)
+        row = QHBoxLayout()
+        cap = QLabel("EXPLORATION TIMELINE"); cap.setObjectName("Caption")
+        row.addWidget(cap)
+        row.addStretch()
+        self.target = QLabel()
+        row.addWidget(self.target)
+        self.meter = QProgressBar()
+        self.meter.setFixedSize(128, 8)
+        self.meter.setAccessibleName("Exploration target progress")
+        self.meter.setRange(0, 1000)
+        self.meter.setTextVisible(False)
+        row.addWidget(self.meter)
+        switch = QPushButton("Event log")
+        switch.setObjectName("Ghost")
+        switch.setCheckable(True)
+        row.addWidget(switch)
+        lay.addLayout(row)
+        self.timeline = Timeline()
+        lay.addWidget(self.timeline)
         self.log_view = QPlainTextEdit()
         self.log_view.setReadOnly(True)
         self.log_view.setMaximumHeight(70)
-        lay.addWidget(cap)
+        self.log_view.hide()
+        switch.toggled.connect(self.log_view.setVisible)
+        switch.toggled.connect(self.timeline.setHidden)
+        switch.toggled.connect(lambda on: switch.setText("Timeline" if on else "Event log"))
+        switch.toggled.connect(lambda on: cap.setText("EVENT LOG" if on else "EXPLORATION TIMELINE"))
         lay.addWidget(self.log_view)
         return card
 
@@ -369,7 +396,7 @@ class ScoringView(QWidget):
         body = QWidget()
         outer = QHBoxLayout(body)
         outer.setContentsMargins(0, 0, 0, 0)
-        outer.setSpacing(20)
+        outer.setSpacing(12)
 
         self.video_label = VideoLabel()
         outer.addWidget(self.video_label, 1)
@@ -410,7 +437,7 @@ class ScoringView(QWidget):
         body = QWidget()
         outer = QVBoxLayout(body)
         outer.setContentsMargins(0, 0, 0, 0)
-        outer.setSpacing(20)
+        outer.setSpacing(12)
 
         # Big centered clock
         clock_card = QFrame(); clock_card.setObjectName("Card")
@@ -426,9 +453,7 @@ class ScoringView(QWidget):
 
         # Object cards card (grid inside)
         objs_card = QFrame(); objs_card.setObjectName("Card")
-        objs_lay = QVBoxLayout(objs_card); objs_lay.setContentsMargins(28, 24, 28, 28); objs_lay.setSpacing(14)
-        objs_cap = QLabel("OBJECTS"); objs_cap.setObjectName("Caption")
-        objs_lay.addWidget(objs_cap, 0, Qt.AlignLeft)
+        objs_lay = QVBoxLayout(objs_card); objs_lay.setContentsMargins(12, 10, 12, 10)
         objects_content = QWidget()
         objects_content.setObjectName("TransparentWidget")
         self.objects_container = QGridLayout(objects_content)
@@ -456,7 +481,11 @@ class ScoringView(QWidget):
     # ------------------------------------------------------------------
     def load_trial(self, config: TrialConfig) -> None:
         self.config = config
-        self.scorer = Scorer(objects=config.objects, duration=config.duration_s)
+        self.scorer = Scorer(config.objects, config.duration_s, config.threshold, config.rule)
+        self.timeline.load(self.scorer)
+        self.target.setVisible(bool(config.threshold))
+        self.meter.setVisible(bool(config.threshold))
+        self._refresh_progress()
         self.recording_path = None
 
         has_video = config.video_source is not None
@@ -471,6 +500,7 @@ class ScoringView(QWidget):
         if config.animal_id: bits.append(f"Animal {config.animal_id}")
         if config.group: bits.append(config.group)
         if config.session: bits.append(f"Session {config.session}")
+        bits.append("Hold to score" if config.scoring_mode == "hold" else "Toggle to score")
         self.subtitle_lbl.setText("  ·  ".join(bits))
 
         # Clock caption + initial value
@@ -492,11 +522,12 @@ class ScoringView(QWidget):
             self.clock_lbl.style().unpolish(self.clock_lbl)
             self.clock_lbl.style().polish(self.clock_lbl)
             if self.clock_card_layout is not None:
-                margins = (24, 14, 24, 16) if compact_no_video else (40, 32, 40, 36)
+                margins = (24, 6, 24, 6) if compact_no_video else (40, 10, 40, 10)
                 self.clock_card_layout.setContentsMargins(*margins)
         cols = _grid_cols(n) if isinstance(self.objects_container, QGridLayout) else 1
         for i, obj in enumerate(config.objects):
             card = ObjectCard(obj.name, obj.hotkey, large=large)
+            card.swatch.setStyleSheet(f"background: {track_color(i).name()}; border-radius: 3px;")
             if isinstance(self.objects_container, QGridLayout):
                 r, c = divmod(i, cols)
                 self.objects_container.addWidget(card, r, c)
@@ -504,19 +535,11 @@ class ScoringView(QWidget):
                 self.objects_container.addWidget(card)
             self.object_cards[obj.name] = card
 
-        # Shortcuts
-        for sc in self._shortcuts:
-            sc.setParent(None)
-        self._shortcuts = []
-        for obj in config.objects:
-            sc = QShortcut(QKeySequence(obj.hotkey), self)
-            sc.setContext(Qt.ApplicationShortcut)
-            sc.activated.connect(lambda n=obj.name: self._on_toggle_object(n))
-            self._shortcuts.append(sc)
-        sp = QShortcut(QKeySequence(Qt.Key_Space), self)
-        sp.setContext(Qt.ApplicationShortcut)
-        sp.activated.connect(self._on_pause_clicked)
-        self._shortcuts.append(sp)
+        self._keys = {o.hotkey.casefold(): o.name for o in config.objects}
+        self._held.clear()
+        # Listen only on scoring controls, not unrelated Qt or video objects.
+        for widget in [self.window(), self, *self.findChildren(QWidget)]:
+            widget.installEventFilter(self)
 
         # Video init
         if self.video is not None:
@@ -563,6 +586,46 @@ class ScoringView(QWidget):
     # ------------------------------------------------------------------
     # Controls
     # ------------------------------------------------------------------
+    def eventFilter(self, widget, event):
+        kind = event.type()
+        if kind not in (QEvent.KeyPress, QEvent.KeyRelease, QEvent.WindowDeactivate):
+            return False
+        if not self.isVisible() or not self.scorer or self.scorer.is_stopped():
+            return False
+        if kind == QEvent.WindowDeactivate and widget is self.window():
+            for name in list(self._held.values()):
+                if self.scorer.is_active(name):
+                    self._on_toggle_object(name)
+            self._held.clear()
+            return False
+        if kind == QEvent.WindowDeactivate or not isinstance(widget, QWidget):
+            return False
+        if widget.window() is not self.window() or not self.scorer.is_started():
+            return False
+        key = event.key()
+        if kind == QEvent.KeyRelease:
+            if key not in self._held:
+                return False
+            if not event.isAutoRepeat():
+                self._on_toggle_object(self._held.pop(key))
+            return True
+        if event.modifiers() & (Qt.ControlModifier | Qt.MetaModifier | Qt.AltModifier):
+            return False
+        name = self._keys.get(event.text().casefold())
+        if not name and 32 < key < 127:
+            name = self._keys.get(chr(key).casefold())
+        if not name and key != Qt.Key_Space:
+            return False
+        if event.isAutoRepeat() or key in self._held:
+            return True
+        if key == Qt.Key_Space:
+            self._on_pause_clicked()
+        elif not self.scorer.is_paused():
+            if self.config.scoring_mode == "hold":
+                self._held[key] = name
+            self._on_toggle_object(name)
+        return True
+
     def _on_start_clicked(self) -> None:
         if self.scorer is None: return
         if self.video is not None and self.video.is_file and self.video.cap is None:
@@ -592,6 +655,7 @@ class ScoringView(QWidget):
             self._set_status("recording", "SCORING")
             self._append_log(self.scorer.now(), "trial", "resume")
         else:
+            self._held.clear()
             self.scorer.pause()
             if self.video is not None:
                 self.video.pause()
@@ -613,6 +677,9 @@ class ScoringView(QWidget):
     def _on_toggle_object(self, name: str) -> None:
         if self.scorer is None or not self.scorer.is_started(): return
         if self.scorer.is_paused() or self.scorer.is_stopped(): return
+        if self.scorer.is_complete():
+            self._finish_trial(manual=False)
+            return
         now_active = self.scorer.toggle(name)
         card = self.object_cards.get(name)
         if card: card.set_active(now_active)
@@ -621,6 +688,7 @@ class ScoringView(QWidget):
     # ------------------------------------------------------------------
     def _tick(self) -> None:
         if self.scorer is None: return
+        self._refresh_progress()
         t = self.scorer.now()
         if self.config and self.config.duration_s:
             remaining = max(0.0, self.config.duration_s - t)
@@ -635,8 +703,18 @@ class ScoringView(QWidget):
             self._finish_trial(manual=False)
 
     # ------------------------------------------------------------------
+    def _refresh_progress(self):
+        self.timeline.plot.update()
+        if self.scorer.threshold:
+            label = {"combined": "Combined", "any": "Highest", "all": "Lowest"}[self.scorer.rule]
+            value = self.scorer.progress()
+            limit = self.scorer.threshold
+            self.target.setText(f"{label}: {value:.1f} / {limit} s")
+            self.meter.setValue(min(1000, int(1000 * value / limit)))
+
     def _finish_trial(self, manual: bool) -> None:
-        if self.scorer is None: return
+        if self.scorer is None or self.scorer.is_stopped(): return
+        self._held.clear()
         self.scorer.stop()
         self.tick_timer.stop()
         if self.video is not None:
@@ -650,13 +728,17 @@ class ScoringView(QWidget):
         self._set_status("done", "DONE")
         self._append_log(self.scorer.now(), "trial", "stop" if manual else "auto-stop")
         meta = self._build_meta()
-        meta["end_reason"] = "manual" if manual else "timer"
+        meta["end_reason"] = "manual" if manual and not self.scorer.is_complete() else self.scorer.reason
         self.trial_finished.emit(self.scorer, meta)
 
     def _build_meta(self) -> dict:
         c = self.config
         return {
             "squeak_version": __version__,
+            "scoring_mode": c.scoring_mode,
+            "time_limit_s": c.duration_s or "",
+            "exploration_limit_s": c.threshold or "",
+            "exploration_rule": c.rule if c.threshold else "",
             "animal_id": c.animal_id if c else "",
             "group": c.group if c else "",
             "session": c.session if c else "",

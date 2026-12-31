@@ -4,11 +4,14 @@ from types import SimpleNamespace
 
 from squeak import __version__
 from squeak.scoring_view import ScoringView
+from squeak.setup_view import TrialConfig
 
 
 class ReleaseMetadataTests(unittest.TestCase):
     def test_trial_metadata_includes_app_version(self):
-        config = SimpleNamespace(
+        config = TrialConfig(
+            duration_s=180,
+            video_source=None,
             animal_id="M001",
             group="control",
             session="day-1",

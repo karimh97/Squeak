@@ -143,6 +143,8 @@ class MainWindow(QMainWindow):
         self.stack.setCurrentWidget(self.results_view)
         if self.session:
             self._save_animal()
+        elif scorer.threshold and scorer.is_complete():
+            self.results_view.autosave_trial()
 
     def _start_session(self) -> None:
         setup = self.setup_view

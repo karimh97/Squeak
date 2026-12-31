@@ -202,6 +202,9 @@ class TrialConfig:
     objects: list[ObjectConfig] = field(default_factory=list)
     record_video: bool = False
     data_dir: Path = field(default_factory=lambda: DEFAULT_DATA_DIR)
+    scoring_mode: str = "toggle"
+    threshold: Optional[int] = None
+    rule: str = "combined"
 
 
 # ---------------------------------------------------------------------- helpers
@@ -389,11 +392,29 @@ class SetupView(QWidget):
         dur_row.addWidget(self.minutes_spin)
         dur_row.addWidget(self.seconds_spin)
         dur_row.addStretch(1)
-        self.open_ended_check = QCheckBox("Open-ended (no auto-stop)")
+        self.open_ended_check = QCheckBox("Open-ended (no time limit)")
         self.open_ended_check.toggled.connect(self._toggle_duration_inputs)
         dur_lay.addLayout(dur_row)
         dur_lay.addWidget(self.open_ended_check)
-        left.addWidget(_section("Trial duration", dur_body))
+        self.cutoff = QCheckBox("Stop at exploration target")
+        dur_lay.addWidget(self.cutoff)
+        options = QWidget()
+        row = QHBoxLayout(options)
+        row.setContentsMargins(0, 0, 0, 0)
+        self.threshold = QSpinBox()
+        self.threshold.setRange(1, 86400)
+        self.threshold.setSuffix(" s")
+        self.threshold.setValue(30)
+        self.rule = QComboBox()
+        self.rule.addItem("Combined across objects", "combined")
+        self.rule.addItem("Any one object", "any")
+        self.rule.addItem("Every object", "all")
+        row.addWidget(self.threshold)
+        row.addWidget(self.rule, 1)
+        self.cutoff.toggled.connect(options.setVisible)
+        options.hide()
+        dur_lay.addWidget(options)
+        left.addWidget(_section("Trial end criteria", dur_body))
 
         # Data location
         data_body = QWidget()
@@ -469,9 +490,13 @@ class SetupView(QWidget):
         add_btn.setObjectName("Ghost")
         add_btn.clicked.connect(lambda: self._add_object_row("", ""))
         obj_lay.addWidget(add_btn, 0, Qt.AlignLeft)
-        hint = QLabel("During the trial, press the object's key to start a bout; press it again to stop.")
-        hint.setObjectName("Subtle"); hint.setWordWrap(True)
-        obj_lay.addWidget(hint)
+        self.mode = QComboBox()
+        self.mode.addItem("Toggle to score", "toggle")
+        self.mode.addItem("Hold to score", "hold")
+        mode_row = QHBoxLayout()
+        mode_row.addWidget(QLabel("Scoring mode"))
+        mode_row.addWidget(self.mode, 1)
+        obj_lay.addLayout(mode_row)
         right.addWidget(_section("Objects to score", obj_body), 1)
 
         # --- Footer ---
@@ -524,6 +549,7 @@ class SetupView(QWidget):
         self.minutes_spin.setValue(preset["minutes"])
         self.seconds_spin.setValue(preset["seconds"])
         self.open_ended_check.setChecked(preset.get("open_ended", False))
+        self.cutoff.setChecked(False)
         self._clear_object_rows()
         for label, key in preset["objects"]:
             self._add_object_row(label, key)
@@ -602,6 +628,10 @@ class SetupView(QWidget):
             "minutes": self.minutes_spin.value(),
             "seconds": self.seconds_spin.value(),
             "open_ended": self.open_ended_check.isChecked(),
+            "scoring_mode": self.mode.currentData(),
+            "cutoff": self.cutoff.isChecked(),
+            "threshold": self.threshold.value(),
+            "rule": self.rule.currentData(),
             "video_kind": ("webcam" if self.radio_webcam.isChecked()
                            else "file" if self.radio_file.isChecked() else "none"),
             "cam_mode": "index" if self.cam_selector.is_manual() else "named",
@@ -635,6 +665,10 @@ class SetupView(QWidget):
         self.minutes_spin.setValue(int(data.get("minutes", 5)))
         self.seconds_spin.setValue(int(data.get("seconds", 0)))
         self.open_ended_check.setChecked(bool(data.get("open_ended", False)))
+        self.mode.setCurrentIndex(int(data.get("scoring_mode") == "hold"))
+        self.threshold.setValue(int(data.get("threshold", 30)))
+        self.rule.setCurrentIndex(max(0, self.rule.findData(data.get("rule", "combined"))))
+        self.cutoff.setChecked(bool(data.get("cutoff", False)))
         vk = data.get("video_kind", "webcam")
         if vk == "file": self.radio_file.setChecked(True)
         elif vk == "none": self.radio_none.setChecked(True)
@@ -661,6 +695,9 @@ class SetupView(QWidget):
                                 "Add at least one object with a label and a key.")
             return
         keys = [o.hotkey.lower() for o in objects]
+        if len({o.name.casefold() for o in objects}) != len(objects):
+            QMessageBox.warning(self, "Duplicate labels", "Each object needs a unique label.")
+            return
         if len(set(keys)) != len(keys):
             QMessageBox.warning(self, "Duplicate keys", "Each object needs a unique key.")
             return
@@ -695,6 +732,9 @@ class SetupView(QWidget):
             duration_s=duration,
             video_source=source,
             objects=objects,
+            scoring_mode=self.mode.currentData(),
+            threshold=self.threshold.value() if self.cutoff.isChecked() else None,
+            rule=self.rule.currentData(),
             record_video=(self.radio_webcam.isChecked() and self.record_video_check.isChecked()),
             data_dir=Path(self.data_dir_edit.text()).expanduser(),
         )

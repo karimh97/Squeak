@@ -4,7 +4,9 @@ from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import patch
 
-from PySide6.QtCore import QTimer
+from PySide6.QtCore import QEvent, QTimer, Qt
+from PySide6.QtGui import QKeyEvent
+from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QFileDialog, QInputDialog, QMessageBox
 
 from squeak.main_window import MainWindow
@@ -42,6 +44,62 @@ class SessionTests(TestCase):
     def rows(self):
         with self.session.master.open(newline="") as stream:
             return list(csv.DictReader(stream))
+
+    def test_hold_and_cutoff(self):
+        self.setup.mode.setCurrentIndex(1)
+        self.setup.cutoff.setChecked(True)
+        self.setup.animal_id.setText("R1")
+        self.w.show()
+        self.setup._on_start()
+        view = self.w.scoring_view
+        with patch("squeak.scorer.time.monotonic", return_value=100) as clock:
+            view._on_start_clicked()
+            QTest.keyPress(self.w, Qt.Key_1)
+            for kind in (QEvent.KeyRelease, QEvent.KeyPress):
+                self.app.sendEvent(self.w, QKeyEvent(kind, Qt.Key_1, Qt.NoModifier, "1", True))
+            clock.return_value = 110
+            QTest.keyRelease(self.w, Qt.Key_1)
+            self.assertEqual(view.scorer.bouts_for("Object A"), 1)
+            self.assertFalse(view.scorer.is_active("Object A"))
+            QTest.keyPress(self.w, Qt.Key_2)
+            clock.return_value = 115
+            self.app.sendEvent(self.w, QEvent(QEvent.WindowDeactivate))
+            self.assertFalse(view.scorer.is_active("Object B"))
+            clock.return_value = 130
+            QTest.keyPress(self.w, Qt.Key_2)
+            clock.return_value = 145.1
+            view._tick()
+        row, = self.rows()
+        self.assertEqual(row["end_reason"], "exploration_limit")
+        self.assertEqual(row["total_exploration_s"], "30.000")
+        self.assertEqual(row["trial_duration_s"], "45.000")
+        self.assertEqual(row["scoring_mode"], "hold")
+        pdf = self.root / "timeline.pdf"
+        self.w.results_view.timeline.plot.save_pdf(pdf)
+        self.assertTrue(pdf.read_bytes().startswith(b"%PDF"))
+        self.w.hide()
+
+    def test_standalone_toggle_and_time_limit(self):
+        self.w.finish.click()
+        self.setup.cutoff.setChecked(True)
+        self.setup.minutes_spin.setValue(0)
+        self.setup.seconds_spin.setValue(10)
+        self.w.show()
+        self.setup._on_start()
+        view = self.w.scoring_view
+        with patch("squeak.scorer.time.monotonic", return_value=100) as clock:
+            view._on_start_clicked()
+            QTest.keyClick(view.pause_btn, Qt.Key_1)
+            self.assertTrue(view.scorer.is_active("Object A"))
+            clock.return_value += 5
+            QTest.keyClick(view.pause_btn, Qt.Key_1)
+            self.assertFalse(view.scorer.is_active("Object A"))
+            clock.return_value += 6
+            view._tick()
+        saved, = self.root.glob("*.csv")
+        self.assertIn("end_reason,timer", saved.read_text())
+        self.assertIn("Object A,5.000,1", saved.read_text())
+        self.w.hide()
 
     def test_full_session(self):
         for n in range(1, 13):

@@ -24,6 +24,7 @@ from .exporter import append_to_master, export_trial
 from .scorer import Scorer
 from .storage import DEFAULT_DATA_DIR
 from .theme import manager as theme_manager
+from .timeline import Timeline
 
 
 def _fmt_clock(secs: float) -> str:
@@ -88,8 +89,8 @@ class ResultsView(QWidget):
 
     def _build_ui(self) -> None:
         root = QVBoxLayout(self)
-        root.setContentsMargins(40, 36, 40, 32)
-        root.setSpacing(22)
+        root.setContentsMargins(32, 12, 32, 14)
+        root.setSpacing(10)
 
         # --- Brand + title ---
         brand_row = QHBoxLayout(); brand_row.setSpacing(0)
@@ -142,9 +143,27 @@ class ResultsView(QWidget):
         self.table.verticalHeader().setVisible(False)
         self.table.setShowGrid(False)
         self.table.setStyleSheet("QTableWidget { border: none; }")
-        self.table.setMinimumHeight(200)
+        self.table.setMinimumHeight(94)
         table_lay.addWidget(self.table)
         root.addWidget(table_card, 1)
+        chart = QFrame()
+        chart.setObjectName("Card")
+        layout = QVBoxLayout(chart)
+        layout.setContentsMargins(16, 4, 16, 8)
+        layout.setSpacing(0)
+        row = QHBoxLayout()
+        caption = QLabel("EXPLORATION TIMELINE")
+        caption.setObjectName("Caption")
+        row.addWidget(caption)
+        row.addStretch()
+        save_plot = QPushButton("Export PDF...")
+        save_plot.setObjectName("Ghost")
+        save_plot.clicked.connect(self._export_plot)
+        row.addWidget(save_plot)
+        layout.addLayout(row)
+        self.timeline = Timeline()
+        layout.addWidget(self.timeline)
+        root.addWidget(chart)
 
         # --- Footer ---
         footer = QHBoxLayout(); footer.setSpacing(10)
@@ -157,6 +176,7 @@ class ResultsView(QWidget):
         master_btn = QPushButton("Append to master…")
         master_btn.clicked.connect(self._on_append_master)
         save_both_btn = QPushButton("Quick save (both)")
+        self.save_both_btn = save_both_btn
         save_both_btn.setObjectName("Primary")
         save_both_btn.setMinimumHeight(40); save_both_btn.setCursor(Qt.PointingHandCursor)
         save_both_btn.clicked.connect(self._on_quick_save)
@@ -179,6 +199,15 @@ class ResultsView(QWidget):
             widget.hide()
         root.addLayout(footer)
 
+    def _export_plot(self):
+        filename = Path(self._suggested_filename()).with_suffix(".pdf").name
+        path, _ = QFileDialog.getSaveFileName(self, "Export timeline", str(self._data_dir() / filename), "PDF (*.pdf)")
+        if path:
+            try:
+                self.timeline.plot.save_pdf(path if path.lower().endswith(".pdf") else path + ".pdf")
+            except OSError as exc:
+                QMessageBox.warning(self, "Could not export timeline", str(exc))
+
     def set_tracking(self, active: bool) -> None:
         for button in self.single_trial_buttons:
             button.setVisible(not active)
@@ -190,12 +219,18 @@ class ResultsView(QWidget):
     def load_results(self, scorer: Scorer, meta: dict) -> None:
         self.scorer = scorer
         self.meta = meta
+        self.save_both_btn.setVisible(self.session_note.isHidden())
+        self.timeline.load(scorer)
 
         bits = []
         if meta.get("animal_id"): bits.append(f"Animal {meta['animal_id']}")
         if meta.get("trial_name"): bits.append(meta["trial_name"])
         if meta.get("session"): bits.append(f"Session {meta['session']}")
         if meta.get("group"): bits.append(meta["group"])
+        reason = {"timer": "Time limit reached", "manual": "Stopped manually",
+                  "exploration_limit": "Exploration target reached"}.get(meta.get("end_reason"))
+        if reason:
+            bits.append(reason)
         self.subtitle.setText("  ·  ".join(bits))
         video_path = meta.get("video_file", "")
         self.video_note.setText(f"Video saved: {video_path}" if video_path else "")
@@ -242,6 +277,22 @@ class ResultsView(QWidget):
     # ------------------------------------------------------------------
     def _data_dir(self) -> Path:
         return Path(self.meta.get("data_directory") or DEFAULT_DATA_DIR).expanduser()
+
+    def autosave_trial(self):
+        folder = self._prepare_data_dir()
+        if folder is None:
+            return
+        path = folder / Path(self._suggested_filename()).name
+        if path.exists():
+            path = path.with_stem(path.stem + datetime.now().strftime("_%f"))
+        try:
+            export_trial(path, self.meta, self.scorer)
+        except OSError as exc:
+            QMessageBox.warning(self, "Autosave failed", f"{exc}\nUse Save CSV to choose another folder.")
+            return
+        self.save_both_btn.hide()
+        self.subtitle.setText(self.subtitle.text() + "  |  Trial CSV saved")
+        self.subtitle.setToolTip(str(path))
 
     def _prepare_data_dir(self) -> Optional[Path]:
         data_dir = self._data_dir()

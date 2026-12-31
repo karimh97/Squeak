@@ -1,10 +1,11 @@
-## Session tracking in 1.2.0
+## What's new in 1.3.0
 
-Click **Track session** to see how many animals you've scored. Squeak saves each animal's CSV and updates the master sheet as you go. At the end, you can save a copy of all the CSVs together.
+- Choose **Hold to score** to score only while a key is held. The original tap-to-start, tap-to-stop mode is still the default.
+- See each object's exploration bouts on the live timeline. Hover for exact times, or export a PDF from the results screen.
+- Set an optional exploration target. For example, end a trial at 3 minutes or 30 seconds of combined exploration, whichever comes first. The CSV includes the rule and why the trial ended.
+- Look for the new black-and-white rat icon on Mac and Windows.
 
-Keep Squeak open between animals. Your files stay on disk if you close the app, but the tracker won't resume. [How to track a session](https://github.com/karimh97/Squeak#tracking-a-session)
-
-This release also fixes a timing issue where time spent on the results screen could be included in the exported trial duration.
+Already using Squeak? Finish your session before updating. [Update instructions for Mac and Windows](https://github.com/karimh97/Squeak/blob/main/INSTALL.md#updates)
 
 ## Download Squeak
 

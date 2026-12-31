@@ -45,7 +45,11 @@ You can also [try scoring without a camera](README.md#try-a-30-second-trial).
 
 Check **Data location** on the setup screen. The default is **Documents/Squeak Data**, but Squeak remembers any folder you choose. Make sure you can write to it.
 
-Click **Quick save (both)** on the results screen before starting another trial. Recording a video saves the video separately. You still need to save your scores.
+- **Tracked session:** Each completed trial updates the master CSV and saves an individual CSV.
+- **Single trial with an exploration target:** If the trial stops automatically, Squeak saves the individual CSV. Click **Append to master** once to add it to your master sheet.
+- **Other single trials, including manual stops:** Click **Quick save (both)** once before leaving the results screen.
+
+Video recordings are separate from your scores. To keep a figure of the exploration bouts, click **Export PDF** on the results screen.
 
 ## Updates
 
@@ -53,4 +57,9 @@ If you're using Squeak 1.0 or Sniff 1.1.0, [download Squeak](README.md#download-
 
 Squeak checks GitHub when it opens. It doesn't send any experiment data, and you can score offline. When an update comes out, you can **View release**, choose **Remind me later** or **Skip this version**. You can always find a skipped release under **Help > Check for Updates** on the setup screen.
 
-I'd suggest updating between experiments. Back up your data, quit Squeak and replace the app in Applications on Mac or the whole Squeak application folder on Windows. Keep your study files outside that folder.
+**View release** opens the download page. It doesn't install the update for you.
+
+1. Finish your session first. Back up your data outside the app folder and quit Squeak.
+2. Download the ZIP for your computer. On Mac, unzip it and replace **Squeak.app** in Applications. On Windows, extract the new ZIP into a fresh folder and open the new **Squeak.exe**. Update your desktop shortcut if it still points to the old folder.
+3. Check **Help > About Squeak** for the version number. In 1.3.0, the app icon is a black rat investigating a small object.
+4. Before scoring, check **Data location**, **Scoring mode** and **Trial end criteria**. Try a [practice trial](README.md#try-a-30-second-trial) first.

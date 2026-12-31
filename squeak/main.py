@@ -6,7 +6,6 @@ from pathlib import Path
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QApplication
 
-from .icon import build_icon
 from .main_window import MainWindow
 from .theme import manager as theme_manager
 
@@ -24,12 +23,10 @@ def main() -> int:
     repo_root = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent.parent))
     icns = repo_root / "build_assets" / "icon.icns"
     png  = repo_root / "build_assets" / "icon.png"
-    if icns.exists():
-        app.setWindowIcon(QIcon(str(icns)))
-    elif png.exists():
-        app.setWindowIcon(QIcon(str(png)))
-    else:
-        app.setWindowIcon(build_icon(512))
+    ico = repo_root / "build_assets" / "icon.ico"
+    native = {"darwin": icns, "win32": ico}.get(sys.platform, png)
+    icon = QIcon(str(native))
+    app.setWindowIcon(QIcon(str(png)) if icon.isNull() else icon)
 
     win = MainWindow()
     win.show()

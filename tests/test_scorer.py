@@ -61,6 +61,49 @@ class ScorerTests(unittest.TestCase):
         self.clock.value = 105.0
         self.assertTrue(scorer.is_complete())
 
+    def test_cutoff_rules_and_late_refresh(self):
+        for rule, expected in (("combined", 20), ("any", 30), ("all", 40)):
+            with self.subTest(rule=rule):
+                self.clock.value = 100
+                s = Scorer([ObjectConfig("A", "1"), ObjectConfig("B", "2")], 180, 30, rule)
+                s.start()
+                s.toggle("A")
+                self.clock.value += 10
+                s.toggle("B")
+                self.clock.value = 100 + expected - .01
+                self.assertFalse(s.is_complete())
+                self.clock.value += 1
+                self.assertTrue(s.is_complete())
+                s.stop()
+                self.assertEqual(s.reason, "exploration_limit")
+                self.assertEqual(s.progress(), 30)
+                self.assertEqual(s.events[-1].t, expected)
+
+    def test_pause_cancels_pending_cutoff(self):
+        s = Scorer([ObjectConfig("A", "1")], 180, 30)
+        s.start()
+        s.toggle("A")
+        self.clock.value += 15
+        s.pause()
+        self.clock.value += 60
+        s.resume()
+        self.clock.value += 50
+        self.assertFalse(s.is_complete())
+        s.toggle("A")
+        self.clock.value += 20
+        s.stop()
+        self.assertEqual(s.now(), 80)
+        self.assertEqual(s.time_for("A"), 30)
+
+    def test_duration_wins(self):
+        s = Scorer([ObjectConfig("A", "1")], 10, 30)
+        s.start()
+        s.toggle("A")
+        self.clock.value += 20
+        s.stop()
+        self.assertEqual(s.time_for("A"), 10)
+        self.assertEqual(s.reason, "timer")
+
     def test_stop_closes_an_active_bout(self):
         scorer = Scorer([ObjectConfig("Object A", "1")])
         scorer.start()
